@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Popover, PopoverHandler, PopoverContent, Button } from '@material-tailwind/react'
 import { ICONS_OPTIONS } from '@/shared/helpers/constants'
 
-export const IconPicker = ({ onIconSelect }) => {
-  const [selectedIcon, setSelectedIcon] = useState(null)
+export const IconPicker = ({ onIconSelect, defaultIcon = null }) => {
+  const [selectedIcon, setSelectedIcon] = useState(() =>
+    defaultIcon ? (ICONS_OPTIONS.find((i) => i.value === defaultIcon) ?? null) : null
+  )
   const [isOpen, setIsOpen] = useState(false)
 
   const handleSelect = (icon) => {

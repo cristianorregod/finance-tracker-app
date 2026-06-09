@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { PencilIcon } from "@heroicons/react/24/solid";
 import {
   ArrowDownTrayIcon,
@@ -17,16 +18,26 @@ import {
   Input,
 } from "@material-tailwind/react";
 import { setDefaultDialogOpen } from "@/modules/dashboard/slice";
+import { setTransactionSelected, setTransactionView } from "@/modules/transactions/slice";
 import { DefaultDialog } from "@/shared/components/Dialog";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
+import { TRANSACTIONS_VIEWS } from "@/shared/helpers/constants";
 import { formatDateText } from "@/shared/helpers/dateTools";
 import { formatCurrencyCOP } from "@/shared/helpers/currencyTools";
 import { Chip } from "@material-tailwind/react";
 
 export const TransactionListTable = ({ transactions, tableHeaders }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { defaultDialogOpen } = useSelector((state) => state.dashboard);
+
+  const handleEdit = (transaction) => {
+    dispatch(setTransactionSelected(transaction))
+    dispatch(setTransactionView(TRANSACTIONS_VIEWS.EDIT_TRANSACTION))
+    navigate('/transactions')
+  }
+
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(1); // Página actual
   const rowsPerPage = 5; // Filas por página
@@ -107,24 +118,15 @@ export const TransactionListTable = ({ transactions, tableHeaders }) => {
           </thead>
           <tbody>
             {currentRows.map(
-              (
-                {
-                  title,
-                  amount,
-                  transaction_date,
-                  to_account,
-                  from_account,
-                  type,
-                },
-                index
-              ) => {
+              (transaction, index) => {
+                const { id, title, amount, transaction_date, to_account, from_account, type } = transaction;
                 const isLast = index === currentRows.length - 1;
                 const classes = isLast
                   ? "px-4 py-2"
                   : "py-2 px-4 border-b border-blue-gray-50";
 
                 return (
-                  <tr key={title}>
+                  <tr key={id}>
                     <td className={classes}>
                       <div className="">
                         <Typography
@@ -190,8 +192,8 @@ export const TransactionListTable = ({ transactions, tableHeaders }) => {
                     </td>
 
                     <td className={classes}>
-                      <Tooltip content="Edit User">
-                        <IconButton variant="text">
+                      <Tooltip content="Edit transaction">
+                        <IconButton variant="text" onClick={() => handleEdit(transaction)}>
                           <PencilIcon className="h-4 w-4" />
                         </IconButton>
                       </Tooltip>

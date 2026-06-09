@@ -21,8 +21,15 @@ const budgetsSlice = createSlice({
     addBudget: (state, action) => {
       state.budgets.push(action.payload)
     },
+    updateBudget: (state, action) => {
+      const idx = state.budgets.findIndex((b) => b.id === action.payload.id)
+      if (idx !== -1) state.budgets[idx] = action.payload
+      if (state.budgetSelected?.id === action.payload.id) {
+        state.budgetSelected = action.payload
+      }
+    },
   },
 })
 
-export const { setBudgets, selectBudget, setViewState, addBudget } = budgetsSlice.actions
+export const { setBudgets, selectBudget, setViewState, addBudget, updateBudget } = budgetsSlice.actions
 export default budgetsSlice.reducer

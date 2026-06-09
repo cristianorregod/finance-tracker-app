@@ -2,6 +2,7 @@ import { ACCOUNTS_VIEWS } from '@/shared/helpers/constants'
 import { AccountsList } from './List'
 import { AccountDetails } from './Details'
 import { CreateAccount } from './Create'
+import { EditAccount } from './Edit'
 import { useSelector } from 'react-redux'
 import { setViewState } from '../slice'
 import { useEffect } from 'react'
@@ -16,6 +17,7 @@ export const AccountsView = () => {
     'account-list': <AccountsList />,
     'account-selected': <AccountDetails />,
     'new-account': <CreateAccount />,
+    'edit-account': <EditAccount />,
   }
   useEffect(() => {
     getAccounts()

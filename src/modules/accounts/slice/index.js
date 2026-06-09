@@ -26,8 +26,18 @@ const accountsSlice = createSlice({
     setAccountDetails: (state, action) => {
       state.accountDetails = action.payload
     },
+    updateAccount: (state, action) => {
+      const idx = state.accounts.findIndex((a) => a.id === action.payload.id)
+      if (idx !== -1) state.accounts[idx] = action.payload
+      if (state.accountDetails?.id === action.payload.id) {
+        state.accountDetails = { ...state.accountDetails, ...action.payload }
+      }
+      if (state.accountSelected?.id === action.payload.id) {
+        state.accountSelected = action.payload
+      }
+    },
   },
 })
 
-export const { setAccounts, selectAccount, setViewState, addAccount, setAccountDetails } = accountsSlice.actions
+export const { setAccounts, selectAccount, setViewState, addAccount, setAccountDetails, updateAccount } = accountsSlice.actions
 export default accountsSlice.reducer

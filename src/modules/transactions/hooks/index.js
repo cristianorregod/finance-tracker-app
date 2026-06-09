@@ -1,7 +1,7 @@
-import { setLoading, setError, logout } from "@/modules/dashboard/slice";
+import { setLoading, setError } from "@/modules/dashboard/slice";
 import { useDispatch } from "react-redux";
 import TransactionApi from "../api";
-import { addTransaction, setTransactions, setTransactionView } from "../slice";
+import { addTransaction, setTransactions, setTransactionView, updateTransaction as updateTransactionState } from "../slice";
 import { toast } from "sonner";
 import { TRANSACTIONS_VIEWS } from "@/shared/helpers/constants";
 
@@ -37,7 +37,21 @@ const useTransaction = () => {
       dispatch(setLoading(false));
     }
   };
-  return { createTransaction, getTransactions };
+  const updateTransaction = async (id, payload) => {
+    dispatch(setLoading(true));
+    try {
+      const response = await TransactionApi.update(id, payload);
+      dispatch(updateTransactionState(response.transaction));
+      toast.success(response.message);
+    } catch (error) {
+      toast.error(error.data?.detail || "Failed to update transaction");
+      dispatch(setError(error.data?.detail || "Failed to update transaction"));
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  return { createTransaction, getTransactions, updateTransaction };
 };
 
 export default useTransaction;

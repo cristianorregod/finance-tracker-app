@@ -1,4 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { isTokenValid } from "@/shared/helpers/tokenTools";
+
+const storedToken = localStorage.getItem("token");
 const dashboardSlice = createSlice({
   name: "dashboard",
   initialState: {
@@ -7,11 +10,9 @@ const dashboardSlice = createSlice({
     defaultDialogOpen: false,
     categories: [],
     auth: {
-      isAuthenticated: JSON.parse(
-        localStorage.getItem("isAuthenticated") || "false"
-      ),
-      user: localStorage.getItem("user"),
-      token: localStorage.getItem("token"),
+      isAuthenticated: isTokenValid(storedToken),
+      user: isTokenValid(storedToken) ? localStorage.getItem("user") : null,
+      token: isTokenValid(storedToken) ? storedToken : null,
     },
   },
   reducers: {

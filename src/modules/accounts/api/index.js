@@ -18,6 +18,13 @@ const AccountApi = {
     const response = await apiFetch(`/accounts/${id}`)
     return response
   },
+  update: async (id, payload) => {
+    const response = await apiFetch(`/accounts/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    })
+    return response
+  },
 }
 
 export default AccountApi

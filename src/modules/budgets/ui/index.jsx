@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { BUDGETS_VIEWS } from '@helpers/constants'
 import { setViewState } from '../slice'
 import { CreateBudget } from './Create'
+import { EditBudget } from './Edit'
 import { ViewHeader } from '@/shared/components/ViewHeader'
 
 export const BudgetView = () => {
@@ -11,6 +12,7 @@ export const BudgetView = () => {
   const views = {
     'budget-list': <BudgetList />,
     'new-budget': <CreateBudget />,
+    'edit-budget': <EditBudget />,
   }
   return (
     <section>

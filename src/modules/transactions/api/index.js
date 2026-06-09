@@ -10,7 +10,13 @@ const TransactionApi = {
       method: "POST",
       body: JSON.stringify(transaction),
     });
-
+    return response;
+  },
+  update: async (id, payload) => {
+    const response = await apiFetch(`/transactions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
     return response;
   },
 };

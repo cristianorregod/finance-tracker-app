@@ -1,7 +1,7 @@
 import { logout, setError, setLoading } from '@/modules/dashboard/slice'
 import { useDispatch } from 'react-redux'
 import { toast } from 'sonner'
-import { addAccount, setAccounts, setAccountDetails } from '../slice'
+import { addAccount, setAccounts, setAccountDetails, updateAccount as updateAccountState } from '../slice'
 import AccountApi from '../api'
 
 const useAccount = () => {
@@ -51,7 +51,21 @@ const useAccount = () => {
       dispatch(setLoading(false))
     }
   }
-  return { getAccounts, createAccount, getAccountById }
+  const updateAccount = async (id, payload) => {
+    dispatch(setLoading(true))
+    try {
+      const response = await AccountApi.update(id, payload)
+      dispatch(updateAccountState(response.account))
+      toast.success(response.message)
+    } catch (error) {
+      toast.error(error.data?.detail || 'Failed to update account')
+      dispatch(setError(error.data?.detail || 'Failed to update account'))
+    } finally {
+      dispatch(setLoading(false))
+    }
+  }
+
+  return { getAccounts, createAccount, getAccountById, updateAccount }
 }
 
 export default useAccount

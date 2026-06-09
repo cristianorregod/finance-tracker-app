@@ -2,16 +2,19 @@ export const ACCOUNTS_VIEWS = {
   ACCOUNT_LIST: 'account-list',
   ACCOUNT_SELECTED: 'account-selected',
   NEW_ACCOUNT: 'new-account',
+  EDIT_ACCOUNT: 'edit-account',
 }
 export const BUDGETS_VIEWS = {
   BUDGET_LIST: 'budget-list',
   BUDGET_SELECTED: 'budget-selected',
   NEW_BUDGET: 'new-budget',
+  EDIT_BUDGET: 'edit-budget',
 }
 export const TRANSACTIONS_VIEWS = {
   TRANSACTION_LIST: 'transaction-list',
   TRANSACTION_SELECTED: 'transaction-selected',
   NEW_TRANSACTION: 'new-transaction',
+  EDIT_TRANSACTION: 'edit-transaction',
 }
 
 import {

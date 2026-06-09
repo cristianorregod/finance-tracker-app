@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ChevronLeftIcon } from "@heroicons/react/24/solid";
+import { ChevronLeftIcon, PencilIcon } from "@heroicons/react/24/solid";
 import { useDispatch, useSelector } from "react-redux";
 import { setViewState } from "../slice";
 import useAccount from "../hooks";
@@ -17,6 +17,7 @@ import {
 } from "@material-tailwind/react";
 import { formatCurrencyCOP } from "@/shared/helpers/currencyTools";
 import { ACCOUNTS_VIEWS } from "@/shared/helpers/constants";
+import { selectAccount } from "../slice";
 import { TransactionAnalyzer } from "../utils";
 import { TransactionListTable } from "@/shared/components/TransactionList";
 const TABLE_HEAD = [
@@ -67,17 +68,27 @@ export const AccountDetails = () => {
                 </Typography>
               </div>
             </div>
-            <div className="mt-4 md:mt-0">
-              <Typography variant="h1" color="blue-gray" className="text-2xl">
-                {formatCurrencyCOP(accountDetails.current_balance)}
-              </Typography>
-              <Typography
-                variant="h6"
-                color="blue-gray"
-                className="text-md font-normal text-right"
+            <div className="mt-4 md:mt-0 flex items-center gap-4">
+              <div>
+                <Typography variant="h1" color="blue-gray" className="text-2xl">
+                  {formatCurrencyCOP(accountDetails.current_balance)}
+                </Typography>
+                <Typography
+                  variant="h6"
+                  color="blue-gray"
+                  className="text-md font-normal text-right"
+                >
+                  Current balance
+                </Typography>
+              </div>
+              <Button
+                variant="outlined"
+                size="sm"
+                className="flex items-center gap-2 rounded-full"
+                onClick={() => dispatch(setViewState(ACCOUNTS_VIEWS.EDIT_ACCOUNT))}
               >
-                Current balance
-              </Typography>
+                <PencilIcon className="size-4" /> Edit
+              </Button>
             </div>
           </header>
 

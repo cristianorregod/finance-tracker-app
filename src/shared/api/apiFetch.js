@@ -31,7 +31,6 @@ export const apiFetch = async (endpoint, options = {}) => {
 
     if (response.status === 401 || response.status === 403) {
       store.dispatch(logout())
-      window.location.href = '/login'
     }
     throw { status: response.status, statusText: response.statusText, data: errorData }
   }

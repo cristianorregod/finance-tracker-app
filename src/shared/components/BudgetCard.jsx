@@ -1,9 +1,9 @@
-import { Typography, Card, CardBody, CardFooter } from '@material-tailwind/react'
-
-import { ClockIcon } from '@heroicons/react/24/solid'
+import { Typography, Card, CardBody, CardFooter, IconButton } from '@material-tailwind/react'
+import { ClockIcon, PencilIcon } from '@heroicons/react/24/solid'
 import { formatCurrencyCOP } from '@helpers/currencyTools'
 import { formatDateText } from '../helpers/dateTools'
-export const BudgetCard = ({ budget, onClick = null }) => {
+
+export const BudgetCard = ({ budget, onClick = null, onEdit = null }) => {
   const { name, amount, icon, spent_amount, last_transaction_date } = budget
   const percentage = Math.round(100 - (spent_amount / amount) * 100)
   const remaining_amount = amount - spent_amount
@@ -39,12 +39,23 @@ export const BudgetCard = ({ budget, onClick = null }) => {
         </section>
 
         <hr className="my-4 border-blue-gray-50" />
-        <CardFooter className="p-0 mt-4 flex items-center gap-x-1">
-          <ClockIcon className="size-4 text-gray-600" />
-          <Typography className="!text-xs text-gray-600 font-medium">
-            Last transaction:{' '}
-            <span className="text-black font-bold">{formatDateText(last_transaction_date) || 'No transactions'}</span>
-          </Typography>
+        <CardFooter className="p-0 mt-4 flex items-center justify-between gap-x-1">
+          <div className="flex items-center gap-x-1">
+            <ClockIcon className="size-4 text-gray-600" />
+            <Typography className="!text-xs text-gray-600 font-medium">
+              Last transaction:{' '}
+              <span className="text-black font-bold">{formatDateText(last_transaction_date) || 'No transactions'}</span>
+            </Typography>
+          </div>
+          {onEdit && (
+            <IconButton
+              variant="text"
+              size="sm"
+              onClick={(e) => { e.stopPropagation(); onEdit() }}
+            >
+              <PencilIcon className="size-4" />
+            </IconButton>
+          )}
         </CardFooter>
       </CardBody>
     </Card>
