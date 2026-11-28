@@ -19,7 +19,6 @@ export function Login() {
   console.log('loginError', loginError)
   const onSubmit = async (e) => {
     e.preventDefault()
-    console.log({ email, password })
     await login({ email, password })
   }
   useEffect(() => {
