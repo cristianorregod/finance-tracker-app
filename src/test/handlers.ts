@@ -770,6 +770,10 @@ export const upcomingHandlers = [
   }),
 ]
 
+export const recurrenceHandlers = [
+  http.get(apiUrl('/v1/recurrences'), () => HttpResponse.json(db.recurrences)),
+]
+
 export const handlers = [
   ...authHandlers,
   ...accountHandlers,
@@ -782,4 +786,5 @@ export const handlers = [
   ...goalHandlers,
   ...loanHandlers,
   ...upcomingHandlers,
+  ...recurrenceHandlers,
 ]

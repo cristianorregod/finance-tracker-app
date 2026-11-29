@@ -5,6 +5,7 @@ import { BudgetsPage } from '@/features/budgets/ui/BudgetsPage'
 import { CategoriesPage } from '@/features/categories/ui/CategoriesPage'
 import { GoalsPage } from '@/features/goals/ui/GoalsPage'
 import { LoansPage } from '@/features/loans/ui/LoansPage'
+import { RecurrencesPage } from '@/features/upcoming/ui/RecurrencesPage'
 import { ApiKeysPage } from '@/features/integrations/ui/ApiKeysPage'
 import { ShortcutsGuidePage } from '@/features/integrations/ui/ShortcutsGuidePage'
 import { MorePage } from '@/features/settings/ui/MorePage'
@@ -33,6 +34,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'metas', element: <GoalsPage /> },
       { path: 'creditos', element: <LoansPage /> },
       { path: 'proximos', element: <UpcomingRoute /> },
+      { path: 'recurrentes', element: <RecurrencesPage /> },
       { path: 'mas', element: <MorePage items={moreNav} /> },
       { path: 'ajustes', element: <SettingsPage /> },
       { path: 'ajustes/categorias', element: <CategoriesPage /> },

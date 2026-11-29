@@ -1,3 +1,4 @@
+import { ButtonLink } from '@/shared/ui/atoms/Button'
 import { PageHeader } from '@/shared/ui/molecules/PageHeader'
 import { useUpcoming } from '../api/queries'
 import { upcomingSummary } from '../model/upcoming'
@@ -17,6 +18,11 @@ export function UpcomingPage({ onPayCard }: UpcomingPageProps) {
         title="Próximos pagos"
         sub={upcoming.data ? upcomingSummary(upcoming.data.items) : undefined}
         back={{ to: '/mas', label: 'Más', mobileOnly: true }}
+        actions={
+          <ButtonLink size="sm" to="/recurrentes">
+            Plantillas
+          </ButtonLink>
+        }
       />
       <UpcomingPayments onPayCard={onPayCard} />
       <p className={styles.note}>

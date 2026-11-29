@@ -21,5 +21,11 @@ export const moreNav: MoreItem[] = [
   { ...GOALS, description: 'Ahorro por objetivo, con aporte sugerido' },
   { ...LOANS, description: 'Lo que se va en cuotas y cuántas faltan' },
   { ...UPCOMING, description: 'Recurrentes y tarjetas por fecha, con confirmar de un toque' },
+  {
+    to: '/recurrentes',
+    label: 'Pagos recurrentes',
+    icon: 'repeat',
+    description: 'Plantillas de salario, arriendo, suscripciones y aportes',
+  },
   { ...SETTINGS, description: 'Presupuesto, categorías, API keys, tasas de cambio y tema' },
 ]
