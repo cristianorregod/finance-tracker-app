@@ -16,6 +16,7 @@ import type {
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
 import { normalizeText } from '@/shared/lib/text'
 import { apiUrl } from './api'
+import { budgetStatus, dailySpending } from './budgets'
 import { db, nextId } from './db'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
@@ -382,6 +383,17 @@ export const apiKeyHandlers = [
   }),
 ]
 
+export const budgetHandlers = [
+  http.get(apiUrl('/v1/reports/budget-status'), ({ request }) => {
+    const on = new URL(request.url).searchParams.get('on') ?? db.today
+    return HttpResponse.json(budgetStatus(on))
+  }),
+  http.get(apiUrl('/v1/reports/daily-spending'), ({ request }) => {
+    const query = new URL(request.url).searchParams
+    return HttpResponse.json(dailySpending(query.get('from') ?? db.today, query.get('to') ?? db.today))
+  }),
+]
+
 export const handlers = [
   ...authHandlers,
   ...accountHandlers,
@@ -389,4 +401,5 @@ export const handlers = [
   ...ledgerHandlers,
   ...reportHandlers,
   ...apiKeyHandlers,
+  ...budgetHandlers,
 ]

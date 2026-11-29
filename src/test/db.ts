@@ -2,15 +2,37 @@
  * In-memory state behind the MSW handlers. Reset before every test; tests can seed it
  * directly. Balances are stored as given (the real API computes them).
  */
-import type { Account, ApiKey, CategoryGroup, ExchangeRate, Transaction } from '@/shared/api/types'
+import type {
+  Account,
+  ApiKey,
+  BudgetLine,
+  BudgetSettings,
+  CategoryGroup,
+  ExchangeRate,
+  FundReportItem,
+  Transaction,
+} from '@/shared/api/types'
 import { makeAccount, makeApiKey, makeCategoryTree, makeTransactions } from './fixtures'
 
+/** A budget period with lines of its own (periods without a row inherit). */
+export interface SavedPeriod {
+  starts_on: string
+  ends_on: string
+  lines: BudgetLine[]
+}
+
 export interface MockDb {
+  /** The API's "today" for reports (the client's comes from the fake clock). */
+  today: string
   accounts: Account[]
   categories: CategoryGroup[]
   transactions: Transaction[]
   rates: ExchangeRate[]
   apiKeys: ApiKey[]
+  budgetSettings: BudgetSettings
+  budgetPeriods: SavedPeriod[]
+  /** Rows of GET /v1/reports/funds (seeded by tests; the API computes them). */
+  funds: FundReportItem[]
   nextId: number
 }
 
@@ -45,6 +67,7 @@ export function seedAccounts(): Account[] {
 
 function freshDb(): MockDb {
   return {
+    today: '2026-11-28',
     accounts: seedAccounts(),
     categories: makeCategoryTree(),
     transactions: makeTransactions(),
@@ -53,6 +76,9 @@ function freshDb(): MockDb {
       { currency: 'USD', date: '2026-11-01', rate: '4120', source: 'trm' },
     ],
     apiKeys: [makeApiKey()],
+    budgetSettings: { start_day: 1, fixed_ramp_days: 10 },
+    budgetPeriods: [],
+    funds: [],
     nextId: 100,
   }
 }

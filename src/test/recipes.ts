@@ -1,0 +1,95 @@
+/**
+ * Seeds that reproduce the design's recetario (docs/design/phase-5-planning.md, section 4)
+ * on the in-memory db, with generic sample data.
+ */
+import { db } from './db'
+import { makeAccount, makeTransaction } from './fixtures'
+
+const expense = (id: number, date: string, accountId: number, amount: string, categoryId: number, description: string) =>
+  makeTransaction({
+    id,
+    kind: 'expense',
+    date,
+    description,
+    categoryId,
+    entries: [{ account_id: accountId, currency: 'COP', amount: `-${amount}`, amount_base: `-${amount}` }],
+  })
+
+/**
+ * 4.1 — Monthly budget from payday: start day 25 (25 nov – 24 dic, D = 30), seen on 30 nov
+ * (day 6) after paying rent and utilities and buying 300.000 of groceries.
+ */
+export function seedPaceRecipe(): void {
+  db.today = '2026-11-30'
+  db.budgetSettings = { start_day: 25, fixed_ramp_days: 10 }
+  db.budgetPeriods = [
+    {
+      starts_on: '2026-11-25',
+      ends_on: '2026-12-24',
+      lines: [
+        { category_id: 21, amount: '2000000', behavior: 'fixed', rollover: false },
+        { category_id: 22, amount: '300000', behavior: 'fixed', rollover: false },
+        { category_id: 81, amount: '1200000', behavior: 'fixed', rollover: false },
+        { category_id: 31, amount: '1000000', behavior: 'variable', rollover: false },
+        { category_id: 32, amount: '400000', behavior: 'variable', rollover: false },
+      ],
+    },
+  ]
+  db.transactions = [
+    expense(201, '2026-11-25', 1, '2000000', 21, 'Arriendo'),
+    expense(202, '2026-11-26', 1, '300000', 22, 'Servicios'),
+    expense(203, '2026-11-28', 4, '300000', 31, 'Mercado'),
+  ]
+}
+
+/** The fund account of recetario 4.2. */
+export const FUND_ID = 5
+
+/**
+ * 4.2 — "Fondo de mercado" linked to Alimentación › Mercado, seen at step 4 (24 nov): three
+ * card purchases (300.000, 250.000 and 200.000 after the 20 nov statement) against one
+ * contribution of 1.000.000.
+ */
+export function seedFundRecipe(): void {
+  db.today = '2026-11-24'
+  db.accounts.push(
+    makeAccount({ id: FUND_ID, name: 'Fondo de mercado', type: 'fund', balance: '1000000', balance_base: '1000000', color: '#00a05a' }),
+  )
+  db.budgetPeriods = [
+    {
+      starts_on: '2026-11-01',
+      ends_on: '2026-11-30',
+      lines: [{ category_id: 31, amount: '1000000', behavior: 'variable', rollover: false }],
+    },
+  ]
+  db.transactions = [
+    makeTransaction({
+      id: 301,
+      kind: 'transfer',
+      date: '2026-11-01',
+      description: 'Aporte al fondo',
+      entries: [
+        { account_id: 1, currency: 'COP', amount: '-1000000', amount_base: '-1000000' },
+        { account_id: FUND_ID, currency: 'COP', amount: '1000000', amount_base: '1000000' },
+      ],
+    }),
+    expense(302, '2026-11-03', 4, '300000', 31, 'Mercado'),
+    expense(303, '2026-11-17', 4, '250000', 31, 'Mercado'),
+    expense(304, '2026-11-24', 4, '200000', 31, 'Mercado'),
+  ]
+  db.funds = [
+    {
+      account_id: FUND_ID,
+      name: 'Fondo de mercado',
+      currency: 'COP',
+      balance: '1000000',
+      has_links: true,
+      categories: [{ category_id: 31, name: 'Mercado', parent_id: 30, starts_on: '2026-11-01', ends_on: null }],
+      available: '250000',
+      payable: '750000',
+      overpaid: false,
+      cards: [{ account_id: 4, name: 'Tarjeta Visa', statement_on: '2026-11-20', statement_payable: '550000', payable: '750000' }],
+      this_period: { available_at_start: '0', contributions: '1000000', spending: '750000', available: '250000' },
+    },
+  ]
+}
