@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeAccount } from '@/test/fixtures'
 import { accountFormFrom, toCreateAccountBody, toUpdateAccountBody, validateAccountForm, emptyAccountForm } from './account-form'
 import { accountMeta, groupAccounts } from './accounts'
-import { cardDebt, cardUsage, nextMonthlyDate, upcomingCardPayments } from './cards'
+import { cardDebt, cardUsage, nextMonthlyDate } from './cards'
 import { convertWithRate, rateOn, rateToMinor } from './rates'
 
 const visa = makeAccount({
@@ -47,22 +47,6 @@ describe('cards', () => {
     expect(nextMonthlyDate('2027-01-31', 31)).toBe('2027-01-31')
     expect(nextMonthlyDate('2027-02-01', 31)).toBe('2027-02-28')
     expect(nextMonthlyDate('2026-12-20', 10)).toBe('2027-01-10')
-  })
-
-  it('lists upcoming payments for cards with debt, soonest first', () => {
-    const master = makeAccount({
-      id: 6,
-      name: 'Tarjeta Master',
-      type: 'credit_card',
-      payment_due_day: 30,
-      balance: '-420000',
-    })
-    const paidOff = makeAccount({ id: 7, name: 'Sin deuda', type: 'credit_card', payment_due_day: 1, balance: '0' })
-    const payments = upcomingCardPayments([visa, master, paidOff, makeAccount()], '2026-11-28')
-    expect(payments.map((p) => [p.account.name, p.dueOn, p.amount])).toEqual([
-      ['Tarjeta Master', '2026-11-30', 42_000_000n],
-      ['Tarjeta Visa', '2026-12-05', 185_000_000n],
-    ])
   })
 })
 

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '@/test/db'
 import { makeTransaction } from '@/test/fixtures'
-import { seedPaceRecipe } from '@/test/recipes'
+import { seedPaceRecipe, visaPayment } from '@/test/recipes'
 import { renderApp } from '@/test/render'
 
 const expense = (id: number, date: string, amount: string, categoryId = 32) =>
@@ -36,6 +36,7 @@ describe('dashboard', () => {
   })
 
   it('shows net worth, spending by group, card payments and recent movements', async () => {
+    db.upcoming = [visaPayment]
     renderApp({ route: '/' })
     expect(await screen.findByText('$ 7.412.025')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Patrimonio/ })).toHaveAttribute('href', '/cuentas')
@@ -45,10 +46,9 @@ describe('dashboard', () => {
     expect(within(groups).getByText('$ 212.611')).toBeInTheDocument()
 
     const payments = screen.getByRole('heading', { name: 'Próximos pagos' }).closest('section')!
-    const visa = within(payments).getByRole('link', { name: /Pago Tarjeta Visa/ })
-    expect(visa).toHaveTextContent('5dic')
-    expect(visa).toHaveTextContent('Corte 20 · deuda actual')
-    expect(visa).toHaveTextContent('$ 1.850.000')
+    const visa = await within(payments).findByRole('group', { name: 'Pago Tarjeta Visa, 5 dic' })
+    expect(visa).toHaveTextContent('Extracto del 20 nov (estimado)')
+    expect(visa).toHaveTextContent('$ 1.610.000')
 
     const recent = screen.getByRole('heading', { name: 'Últimos movimientos' }).closest('section')!
     expect(await within(recent).findByText('Café')).toBeInTheDocument()

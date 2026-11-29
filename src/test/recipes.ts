@@ -2,6 +2,7 @@
  * Seeds that reproduce the design's recetario (docs/design/phase-5-planning.md, section 4)
  * on the in-memory db, with generic sample data.
  */
+import type { UpcomingItem } from '@/shared/api/types'
 import { db } from './db'
 import { makeAccount, makeTransaction } from './fixtures'
 
@@ -156,5 +157,75 @@ export function seedLoanRecipe({ registered = true }: { registered?: boolean } =
     income(502, '2026-09-14', '5000000'),
     income(503, '2026-10-14', '5000000'),
     ...(registered ? [expense(504, '2026-11-05', 1, '1200000', 81, 'Cuota crédito vehículo')] : []),
+  ]
+}
+
+/** The Visa payment of the 20 nov statement, as GET /v1/reports/upcoming lists it. */
+export const visaPayment = {
+  type: 'card_payment' as const,
+  due_on: '2026-12-05',
+  overdue: false,
+  name: 'Tarjeta Visa',
+  amount: '1610000',
+  currency: 'COP',
+  is_estimate: true,
+  account_id: 4,
+  statement_on: '2026-11-20',
+}
+
+/**
+ * Próximos pagos on 30 nov: an overdue rent, the fortnightly salary already registered with
+ * Siri (recetario 4.6, step 3: a match), the car loan's installment (4.5), the Visa statement
+ * and an estimated utility bill.
+ */
+export function seedUpcomingRecipe(): void {
+  db.today = '2026-11-30'
+  db.transactions.push(
+    makeTransaction({
+      id: 701,
+      kind: 'income',
+      date: '2026-11-30',
+      description: 'Salario',
+      categoryId: 11,
+      entries: [{ account_id: 1, currency: 'COP', amount: '2500000', amount_base: '2500000' }],
+    }),
+  )
+  const recurrence = (
+    recurrenceId: number,
+    fields: Pick<UpcomingItem, 'due_on' | 'name' | 'amount'> & Partial<UpcomingItem>,
+  ): UpcomingItem => ({
+    type: 'recurrence',
+    overdue: false,
+    currency: 'COP',
+    is_estimate: false,
+    account_id: 1,
+    recurrence_id: recurrenceId,
+    kind: 'expense',
+    to_account_id: null,
+    loan_id: null,
+    installment: null,
+    match: null,
+    ...fields,
+  })
+  db.upcoming = [
+    recurrence(91, { due_on: '2026-11-25', overdue: true, name: 'Arriendo', amount: '2000000', category_id: 21 }),
+    recurrence(90, {
+      due_on: '2026-11-30',
+      name: 'Salario',
+      amount: '2500000',
+      kind: 'income',
+      category_id: 11,
+      match: { transaction_id: 701, occurred_on: '2026-11-30', amount: '2500000', description: 'Salario' },
+    }),
+    recurrence(92, {
+      due_on: '2026-12-05',
+      name: 'Crédito vehículo',
+      amount: '1200000',
+      category_id: 81,
+      loan_id: 70,
+      installment: { number: 28, total: 60 },
+    }),
+    visaPayment,
+    recurrence(93, { due_on: '2026-12-10', name: 'Servicios', amount: '180000', is_estimate: true, category_id: 22 }),
   ]
 }

@@ -7,9 +7,10 @@ const BUDGETS: NavItem = { to: '/presupuestos', label: 'Presupuestos', icon: 'pi
 const ACCOUNTS: NavItem = { to: '/cuentas', label: 'Cuentas', icon: 'wallet' }
 const GOALS: NavItem = { to: '/metas', label: 'Metas', icon: 'target' }
 const LOANS: NavItem = { to: '/creditos', label: 'Créditos', icon: 'bank' }
+const UPCOMING: NavItem = { to: '/proximos', label: 'Próximos pagos', icon: 'calendar' }
 const SETTINGS: NavItem = { to: '/ajustes', label: 'Ajustes', icon: 'sliders' }
 
-export const sidebarNav: NavItem[] = [HOME, MOVEMENTS, BUDGETS, ACCOUNTS, GOALS, LOANS, SETTINGS]
+export const sidebarNav: NavItem[] = [HOME, MOVEMENTS, BUDGETS, ACCOUNTS, GOALS, LOANS, UPCOMING, SETTINGS]
 export const tabNav: [NavItem[], NavItem[]] = [
   [HOME, MOVEMENTS],
   [BUDGETS, ACCOUNTS],
@@ -19,5 +20,6 @@ export const tabNav: [NavItem[], NavItem[]] = [
 export const moreNav: MoreItem[] = [
   { ...GOALS, description: 'Ahorro por objetivo, con aporte sugerido' },
   { ...LOANS, description: 'Lo que se va en cuotas y cuántas faltan' },
+  { ...UPCOMING, description: 'Recurrentes y tarjetas por fecha, con confirmar de un toque' },
   { ...SETTINGS, description: 'Presupuesto, categorías, API keys, tasas de cambio y tema' },
 ]

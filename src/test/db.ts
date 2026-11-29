@@ -13,6 +13,7 @@ import type {
   FundReportItem,
   Recurrence,
   Transaction,
+  UpcomingItem,
 } from '@/shared/api/types'
 import { makeAccount, makeApiKey, makeCategoryTree, makeTransactions } from './fixtures'
 import type { StoredGoal } from './goals'
@@ -42,6 +43,10 @@ export interface MockDb {
   goals: StoredGoal[]
   loans: StoredLoan[]
   recurrences: Recurrence[]
+  /** Pending items of GET /v1/reports/upcoming before resolving occurrences (seeded). */
+  upcoming: UpcomingItem[]
+  /** Resolved occurrences: only these are stored, as in the API. */
+  occurrences: { recurrence_id: number; due_on: string; status: 'confirmed' | 'skipped'; transaction_id: number | null }[]
   nextId: number
 }
 
@@ -109,6 +114,8 @@ function freshDb(): MockDb {
     goals: [],
     loans: [],
     recurrences: [],
+    upcoming: [],
+    occurrences: [],
     nextId: 100,
   }
 }

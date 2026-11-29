@@ -1,12 +1,9 @@
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router'
 import type { GroupSpending, NetWorth } from '@/shared/api/types'
-import { formatMonthShort, parseISODate } from '@/shared/lib/dates'
 import { cx } from '@/shared/lib/cx'
 import { BASE_CURRENCY, formatMoney, formatShort, type Minor, toMinor } from '@/shared/lib/money'
 import { StackBar } from '@/shared/ui/molecules/StackBar'
 import { EmptyState, Panel, PanelLink } from '@/shared/ui/molecules/Panel'
-import type { CardPayment } from '@/features/accounts/model/cards'
 import type { Kpi } from '../model/pace'
 import styles from './Dashboard.module.css'
 
@@ -42,32 +39,6 @@ export function NetWorthCard({ netWorth, className }: { netWorth?: NetWorth; cla
         Activos {formatShort(assets)} · Tarjetas {formatShort(liabilities)}
       </span>
     </PanelLink>
-  )
-}
-
-export function UpcomingPayments({ payments, className }: { payments: CardPayment[]; className?: string }) {
-  return (
-    <Panel title="Próximos pagos" className={className}>
-      {payments.length === 0 ? (
-        <EmptyState>Sin pagos de tarjeta pendientes.</EmptyState>
-      ) : (
-        payments.map(({ account, dueOn, amount }) => (
-          <Link key={account.id} to={`/cuentas/${account.id}`} className={styles.next}>
-            <span className={styles.date}>
-              <b>{parseISODate(dueOn).day}</b>
-              {formatMonthShort(dueOn)}
-            </span>
-            <span className={styles.main}>
-              <span className={styles.title}>Pago {account.name}</span>
-              <span className={styles.meta}>
-                {account.statement_day ? `Corte ${account.statement_day} · ` : ''}deuda actual
-              </span>
-            </span>
-            <span className={styles.figure}>{formatMoney(amount, account.currency)}</span>
-          </Link>
-        ))
-      )}
-    </Panel>
   )
 }
 

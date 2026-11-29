@@ -1,7 +1,6 @@
 import type { Account, CardStatement, FundCard } from '@/shared/api/types'
 import { addMonths, daysInMonth, formatDayMonth, type ISODate, parseISODate, toISODate } from '@/shared/lib/dates'
 import { formatMoney, type Minor, toMinor } from '@/shared/lib/money'
-import { isCard } from './accounts'
 
 /** Debt on a card as a positive amount (its balance is negative while it is owed). */
 export function cardDebt(account: Account): Minor {
@@ -27,29 +26,6 @@ function dayInMonthOf(date: ISODate, day: number): ISODate {
 export function nextMonthlyDate(today: ISODate, day: number): ISODate {
   const thisMonth = dayInMonthOf(today, day)
   return thisMonth >= today ? thisMonth : dayInMonthOf(addMonths(today.slice(0, 8) + '01', 1), day)
-}
-
-export interface CardPayment {
-  account: Account
-  dueOn: ISODate
-  amount: Minor
-}
-
-/**
- * Upcoming credit-card payments: each card with debt and a payment day, due on the next
- * payment day, for its current debt. The real statement amount may differ (purchases after
- * the cut belong to the next statement); the UI labels it as the current debt.
- */
-export function upcomingCardPayments(accounts: Account[], today: ISODate): CardPayment[] {
-  return accounts
-    .filter((account) => isCard(account) && !account.is_archived && account.payment_due_day)
-    .map((account) => ({
-      account,
-      dueOn: nextMonthlyDate(today, account.payment_due_day ?? 1),
-      amount: cardDebt(account),
-    }))
-    .filter((payment) => payment.amount > 0n)
-    .sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.account.name.localeCompare(b.account.name, 'es'))
 }
 
 /** How a card's next payment reads on Cuentas and in its detail. */

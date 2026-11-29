@@ -702,6 +702,20 @@ export const loanHandlers = [
   }),
 ]
 
+const resolved = (recurrenceId: number, dueOn: string) =>
+  db.occurrences.find((occurrence) => occurrence.recurrence_id === recurrenceId && occurrence.due_on === dueOn)
+
+export const upcomingHandlers = [
+  http.get(apiUrl('/v1/reports/upcoming'), () =>
+    HttpResponse.json({
+      on: db.today,
+      from: db.today,
+      to: db.today,
+      items: db.upcoming.filter((item) => item.type !== 'recurrence' || !resolved(item.recurrence_id ?? 0, item.due_on)),
+    }),
+  ),
+]
+
 export const handlers = [
   ...authHandlers,
   ...accountHandlers,
@@ -713,4 +727,5 @@ export const handlers = [
   ...fundHandlers,
   ...goalHandlers,
   ...loanHandlers,
+  ...upcomingHandlers,
 ]

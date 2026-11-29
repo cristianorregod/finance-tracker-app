@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { Link } from 'react-router'
 import { describeError } from '@/shared/api/errors'
 import { useSheetParams } from '@/shared/hooks/useSheetParams'
@@ -7,9 +7,8 @@ import { BASE_CURRENCY, formatShort, toMinor } from '@/shared/lib/money'
 import { Legend } from '@/shared/ui/molecules/StackBar'
 import { PageHeader } from '@/shared/ui/molecules/PageHeader'
 import { EmptyState, Panel } from '@/shared/ui/molecules/Panel'
-import { useAccounts, useNetWorth } from '@/features/accounts/api/queries'
+import { useNetWorth } from '@/features/accounts/api/queries'
 import { useBudgetSettings, useBudgetStatus } from '@/features/budgets/api/queries'
-import { upcomingCardPayments } from '@/features/accounts/model/cards'
 import { useCategories } from '@/features/categories/api/queries'
 import { groupColor } from '@/features/categories/model/categories'
 import { useLookups } from '@/features/transactions/api/lookups'
@@ -20,14 +19,19 @@ import { cumulativeFromDaily, monthlyFlows, monthWindow, spendingHeadline } from
 import { budgetKpis, paceHeadline, paceSub, plannedSeries } from '../model/pace'
 import { CashFlowChart } from './CashFlowChart'
 import styles from './Dashboard.module.css'
-import { Kpis, NetWorthCard, SpendingByGroup, UpcomingPayments } from './DashboardSections'
+import { Kpis, NetWorthCard, SpendingByGroup } from './DashboardSections'
 import { PaceChart } from './PaceChart'
 
 /**
  * Inicio. With a budget: the pace of the period against the plan. Without one: this month
  * against the same point last month. Plus net worth, upcoming payments and recent movements.
  */
-export function DashboardPage() {
+interface DashboardPageProps {
+  /** The upcoming payments panel (wired by the app from the upcoming feature). */
+  upcoming?: ReactNode
+}
+
+export function DashboardPage({ upcoming }: DashboardPageProps) {
   const period = useMemo(() => monthWindow(todayISO()), [])
   const status = useBudgetStatus()
   const settings = useBudgetSettings()
@@ -44,7 +48,6 @@ export function DashboardPage() {
   const previousDaily = useDailySpending(period.previousStart, period.previousEnd, ready && !budget)
   const cashFlow = useCashFlow(addMonths(period.monthStart, -5), period.today)
   const netWorth = useNetWorth()
-  const accounts = useAccounts()
   const categories = useCategories()
   const recent = useRecentTransactions(20)
   const { lookups } = useLookups()
@@ -157,7 +160,7 @@ export function DashboardPage() {
         </div>
         <div className={styles.col}>
           <NetWorthCard className={styles.o6} netWorth={netWorth.data} />
-          <UpcomingPayments className={styles.o4} payments={upcomingCardPayments(accounts.data ?? [], period.today)} />
+          {upcoming ? <div className={styles.o4}>{upcoming}</div> : null}
           {spending.data ? (
             <SpendingByGroup
               className={styles.o3}
