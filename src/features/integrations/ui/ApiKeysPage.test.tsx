@@ -136,7 +136,7 @@ describe('api keys page', () => {
   })
 
   it('is reachable from Ajustes', async () => {
-    const { user } = renderApp({ route: '/mas' })
+    const { user } = renderApp({ route: '/ajustes' })
     await user.click(await screen.findByRole('link', { name: /API keys/ }))
     expect(await screen.findByRole('heading', { name: 'API keys', level: 1 })).toBeInTheDocument()
   })

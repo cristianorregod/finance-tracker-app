@@ -36,7 +36,7 @@ export function MovementsPage() {
 
   return (
     <>
-      <PageHeader title="Movimientos" sub={sub} />
+      <PageHeader title="Movimientos" sub={sub} moreTo="/mas" />
       <MovementsToolbar
         filters={filters}
         onChange={onChange}

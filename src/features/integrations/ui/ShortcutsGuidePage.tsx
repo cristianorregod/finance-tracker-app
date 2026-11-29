@@ -34,7 +34,7 @@ export function ShortcutsGuidePage() {
       <PageHeader
         title="Atajos de iPhone"
         sub="Registra gastos con Siri o automáticamente al pagar con Apple Pay."
-        back={{ to: '/mas', label: 'Ajustes', mobileOnly: true }}
+        back={{ to: '/ajustes', label: 'Ajustes', mobileOnly: true }}
       />
       <div className={styles.guide}>
         <Panel title="Antes de empezar">

@@ -4,7 +4,7 @@ import { formatDayWithYear } from '@/shared/lib/dates'
 import { KeyValue } from '@/shared/ui/molecules/KeyValue'
 import { EmptyState, Panel } from '@/shared/ui/molecules/Panel'
 import { formatRate } from '@/features/accounts/model/rates'
-import styles from './MorePage.module.css'
+import styles from './Settings.module.css'
 
 const SOURCE_LABELS: Record<ExchangeRate['source'], string> = { trm: 'TRM oficial', manual: 'manual' }
 

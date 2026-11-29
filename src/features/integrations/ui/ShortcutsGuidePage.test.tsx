@@ -39,7 +39,7 @@ describe('shortcuts guide', () => {
   })
 
   it('links to API keys and is reachable from Ajustes', async () => {
-    const { user } = renderApp({ route: '/mas' })
+    const { user } = renderApp({ route: '/ajustes' })
     await user.click(await screen.findByRole('link', { name: /^Atajos de iPhone/ }))
     expect(await screen.findByRole('heading', { name: 'Atajos de iPhone', level: 1 })).toBeInTheDocument()
 

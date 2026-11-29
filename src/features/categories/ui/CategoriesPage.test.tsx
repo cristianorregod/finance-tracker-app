@@ -95,12 +95,12 @@ describe('categories page', () => {
   })
 })
 
-describe('Más', () => {
+describe('Ajustes', () => {
   it('lists the latest exchange rates and links to categories', async () => {
-    renderApp({ route: '/mas' })
+    renderApp({ route: '/ajustes' })
     expect(await screen.findByText('$ 4.050')).toBeInTheDocument()
     expect(screen.getByText(/USD · vie 27 nov 2026/)).toBeInTheDocument()
-    const menu = screen.getByRole('navigation', { name: 'Más secciones' })
+    const menu = screen.getByRole('navigation', { name: 'Secciones de ajustes' })
     expect(within(menu).getByRole('link', { name: /Categorías/ })).toHaveAttribute('href', '/ajustes/categorias')
   })
 })

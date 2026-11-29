@@ -53,7 +53,7 @@ export function AccountsView({
   if (error) {
     return (
       <>
-        <PageHeader title="Cuentas" actions={create} />
+        <PageHeader title="Cuentas" actions={create} moreTo="/mas" />
         <Panel>
           <EmptyState>{describeError(error)}</EmptyState>
         </Panel>
@@ -63,7 +63,7 @@ export function AccountsView({
 
   return (
     <>
-      <PageHeader title={title} sub={loading ? undefined : sub} actions={create} />
+      <PageHeader title={title} sub={loading ? undefined : sub} actions={create} moreTo="/mas" />
       {loading ? (
         <Panel>
           <EmptyState>Cargando cuentas…</EmptyState>

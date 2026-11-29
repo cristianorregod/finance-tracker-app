@@ -438,6 +438,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reports/daily-spending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Daily Spending
+         * @description Net spending per day and its running total; at most 92 days.
+         */
+        get: operations["read_daily_spending_v1_reports_daily_spending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/card-statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Card Statements
+         * @description The estimated statement of every active credit card.
+         */
+        get: operations["read_card_statements_v1_reports_card_statements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/quick-entries": {
         parameters: {
             query?: never;
@@ -473,6 +513,346 @@ export interface paths {
          * @description Interpret an entry exactly like ``POST /v1/quick-entries`` without recording it.
          */
         post: operations["preview_quick_entry_v1_quick_entries_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/budget-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Budget Settings */
+        get: operations["read_budget_settings_v1_budget_settings_get"];
+        /** Update Budget Settings */
+        put: operations["update_budget_settings_v1_budget_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/budgets/{starts_on}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace Budget Lines */
+        put: operations["replace_budget_lines_v1_budgets__starts_on__lines_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/budgets/{starts_on}/lines/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Budget Line */
+        put: operations["put_budget_line_v1_budgets__starts_on__lines__category_id__put"];
+        post?: never;
+        /** Delete Budget Line */
+        delete: operations["delete_budget_line_v1_budgets__starts_on__lines__category_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/budget-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Budget Status
+         * @description The budget of the period containing ``on`` against its spending. Never writes: an
+         *     inherited period stays unsaved.
+         */
+        get: operations["read_budget_status_v1_reports_budget_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/accounts/{account_id}/fund-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fund Categories */
+        get: operations["list_fund_categories_v1_accounts__account_id__fund_categories_get"];
+        /**
+         * Replace Fund Categories
+         * @description Set the categories the fund covers; returns its open links.
+         */
+        put: operations["replace_fund_categories_v1_accounts__account_id__fund_categories_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/funds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Funds Report
+         * @description Balance, available money, payable (total and per card statement) and the budget period
+         *     view of every fund, as of ``on``.
+         */
+        get: operations["read_funds_report_v1_reports_funds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Goals */
+        get: operations["list_goals_v1_goals_get"];
+        put?: never;
+        /** Create Goal */
+        post: operations["create_goal_v1_goals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/goals/{goal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Goal */
+        delete: operations["delete_goal_v1_goals__goal_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Goal */
+        patch: operations["update_goal_v1_goals__goal_id__patch"];
+        trace?: never;
+    };
+    "/v1/goals/{goal_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Goal */
+        post: operations["archive_goal_v1_goals__goal_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Loans */
+        get: operations["list_loans_v1_loans_get"];
+        put?: never;
+        /** Create Loan */
+        post: operations["create_loan_v1_loans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/loans/{loan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Loan */
+        delete: operations["delete_loan_v1_loans__loan_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Loan */
+        patch: operations["update_loan_v1_loans__loan_id__patch"];
+        trace?: never;
+    };
+    "/v1/loans/{loan_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Loan */
+        post: operations["archive_loan_v1_loans__loan_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Recurrences */
+        get: operations["list_recurrences_v1_recurrences_get"];
+        put?: never;
+        /** Create Recurrence */
+        post: operations["create_recurrence_v1_recurrences_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recurrences/{recurrence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Recurrence
+         * @description Delete the template and its occurrences; the movements it created stay.
+         */
+        delete: operations["delete_recurrence_v1_recurrences__recurrence_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Recurrence */
+        patch: operations["update_recurrence_v1_recurrences__recurrence_id__patch"];
+        trace?: never;
+    };
+    "/v1/recurrences/{recurrence_id}/occurrences/{due_on}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Occurrence
+         * @description Create the movement (``source=recurrence``) or link an existing one. 409 when the
+         *     occurrence is already resolved.
+         */
+        post: operations["confirm_occurrence_v1_recurrences__recurrence_id__occurrences__due_on__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recurrences/{recurrence_id}/occurrences/{due_on}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip Occurrence */
+        post: operations["skip_occurrence_v1_recurrences__recurrence_id__occurrences__due_on__skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recurrences/{recurrence_id}/occurrences/{due_on}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Undo Occurrence
+         * @description Make a skipped or confirmed occurrence pending again; its movement, if any, stays.
+         */
+        delete: operations["undo_occurrence_v1_recurrences__recurrence_id__occurrences__due_on__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/upcoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Upcoming
+         * @description Pending occurrences from 60 days ago to ``days`` ahead (with a possible match) and the
+         *     estimated card payments, by date.
+         */
+        get: operations["read_upcoming_v1_reports_upcoming_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -589,6 +969,208 @@ export interface components {
             /** Transactions */
             transactions: components["schemas"]["TransactionResponse"][];
         };
+        /** BudgetHalfResponse */
+        BudgetHalfResponse: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Planned */
+            planned: string;
+            /** Spent */
+            spent: string;
+        };
+        /** BudgetLineRequest */
+        BudgetLineRequest: {
+            /** Category Id */
+            category_id: number;
+            /** Amount */
+            amount: string;
+            /** @default variable */
+            behavior?: components["schemas"]["LineBehavior"];
+            /**
+             * Rollover
+             * @default false
+             */
+            rollover?: boolean;
+        };
+        /** BudgetLineResponse */
+        BudgetLineResponse: {
+            /** Category Id */
+            category_id: number;
+            /** Amount */
+            amount: string;
+            behavior: components["schemas"]["LineBehavior"];
+            /** Rollover */
+            rollover: boolean;
+        };
+        /** BudgetLineStatusResponse */
+        BudgetLineStatusResponse: {
+            /** Category Id */
+            category_id: number;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id: number | null;
+            /** Is Group */
+            is_group: boolean;
+            behavior: components["schemas"]["LineBehavior"];
+            /** Rollover */
+            rollover: boolean;
+            /** Amount */
+            amount: string;
+            /** Carry */
+            carry: string;
+            /** Limit */
+            limit: string;
+            /** Spent */
+            spent: string;
+            /** Remaining */
+            remaining: string;
+            /** Over By */
+            over_by: string | null;
+            /** Over Percent */
+            over_percent: number | null;
+            /** Pace Today */
+            pace_today: string | null;
+            fund: components["schemas"]["LineFundResponse"] | null;
+        };
+        /** BudgetPeriodStatusResponse */
+        BudgetPeriodStatusResponse: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Days */
+            days: number;
+            /** Day */
+            day: number;
+            /** Is Saved */
+            is_saved: boolean;
+            /** Inherited From */
+            inherited_from: string | null;
+        };
+        /** BudgetResponse */
+        BudgetResponse: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Is Saved */
+            is_saved: boolean;
+            /** Inherited From */
+            inherited_from: string | null;
+            /** Lines */
+            lines: components["schemas"]["BudgetLineResponse"][];
+        };
+        /** BudgetSettingsResponse */
+        BudgetSettingsResponse: {
+            /** Start Day */
+            start_day: number;
+            /** Fixed Ramp Days */
+            fixed_ramp_days: number;
+        };
+        /** BudgetStatusResponse */
+        BudgetStatusResponse: {
+            /** Currency */
+            currency: string;
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /** Has Budget */
+            has_budget: boolean;
+            period: components["schemas"]["BudgetPeriodStatusResponse"];
+            totals: components["schemas"]["BudgetTotalsResponse"];
+            /** Lines */
+            lines: components["schemas"]["BudgetLineStatusResponse"][];
+            unbudgeted: components["schemas"]["UnbudgetedResponse"];
+            /** Halves */
+            halves: components["schemas"]["BudgetHalfResponse"][];
+            /** Planned By Day */
+            planned_by_day: components["schemas"]["PlannedDayResponse"][];
+        };
+        /** BudgetTotalsResponse */
+        BudgetTotalsResponse: {
+            /** Budget */
+            budget: string;
+            /** Fixed */
+            fixed: string;
+            /** Variable */
+            variable: string;
+            /** Spent */
+            spent: string;
+            /** Unbudgeted */
+            unbudgeted: string;
+            /** Remaining */
+            remaining: string;
+            /** Planned Today */
+            planned_today: string;
+            /** Pace Diff */
+            pace_diff: string;
+            pace_status: components["schemas"]["PaceStatus"];
+        };
+        /** CardStatementResponse */
+        CardStatementResponse: {
+            /** Account Id */
+            account_id: number;
+            /** Name */
+            name: string;
+            /** Currency */
+            currency: string;
+            /** Statement Day */
+            statement_day: number | null;
+            /** Payment Due Day */
+            payment_due_day: number | null;
+            /** Balance */
+            balance: string;
+            /** Statement On */
+            statement_on: string | null;
+            /** Statement Balance */
+            statement_balance: string | null;
+            /** Payments Since Statement */
+            payments_since_statement: string | null;
+            /** Amount Due */
+            amount_due: string;
+            /** Due On */
+            due_on: string | null;
+            /** Current Cycle */
+            current_cycle: string | null;
+            /**
+             * Is Estimate
+             * @default true
+             */
+            is_estimate?: boolean;
+        };
+        /** CardStatementsResponse */
+        CardStatementsResponse: {
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /** Cards */
+            cards: components["schemas"]["CardStatementResponse"][];
+        };
         /** CashFlowResponse */
         CashFlowResponse: {
             /** Currency */
@@ -683,6 +1265,39 @@ export interface components {
             /** Amount */
             amount: string;
         };
+        /**
+         * ConfirmOccurrenceRequest
+         * @description Either ``transaction_id`` (link a movement already recorded, "Es este") or the changes
+         *     for the new movement; an empty body creates it as the template says.
+         */
+        ConfirmOccurrenceRequest: {
+            /** Transaction Id */
+            transaction_id?: number | null;
+            /** Amount */
+            amount?: string | null;
+            /** To Amount */
+            to_amount?: string | null;
+            /** Occurred On */
+            occurred_on?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ConfirmedOccurrenceResponse */
+        ConfirmedOccurrenceResponse: {
+            /** Recurrence Id */
+            recurrence_id: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            status: components["schemas"]["OccurrenceStatus"];
+            /** Transaction Id */
+            transaction_id: number | null;
+            transaction: components["schemas"]["TransactionResponse"];
+        };
         /** CreateAccountRequest */
         CreateAccountRequest: {
             /** Name */
@@ -746,6 +1361,83 @@ export interface components {
              */
             sort_order?: number;
         };
+        /** CreateGoalRequest */
+        CreateGoalRequest: {
+            /** Name */
+            name: string;
+            /** Account Id */
+            account_id: number;
+            /** Target Amount */
+            target_amount: string;
+            /** Target Date */
+            target_date?: string | null;
+        };
+        /** CreateLoanRequest */
+        CreateLoanRequest: {
+            /** Name */
+            name: string;
+            /** Installment Amount */
+            installment_amount: string;
+            /** Installments Total */
+            installments_total: number;
+            /**
+             * First Due On
+             * Format: date
+             */
+            first_due_on: string;
+            /** Category Id */
+            category_id: number;
+            /** Account Id */
+            account_id?: number | null;
+            /**
+             * Add To Upcoming
+             * @default false
+             */
+            add_to_upcoming?: boolean;
+        };
+        /** CreateRecurrenceRequest */
+        CreateRecurrenceRequest: {
+            /** Name */
+            name: string;
+            kind: components["schemas"]["RecurrenceKind"];
+            /** Amount */
+            amount: string;
+            /**
+             * Is Estimate
+             * @default false
+             */
+            is_estimate?: boolean;
+            /** Account Id */
+            account_id: number;
+            /** To Account Id */
+            to_account_id?: number | null;
+            /** Category Id */
+            category_id?: number | null;
+            /** Description */
+            description?: string | null;
+            /** Payee */
+            payee?: string | null;
+            frequency: components["schemas"]["Frequency"];
+            /**
+             * Anchor On
+             * Format: date
+             */
+            anchor_on: string;
+            /** Ends On */
+            ends_on?: string | null;
+            /**
+             * Days Of Month
+             * @default []
+             */
+            days_of_month?: number[];
+            /** Loan Id */
+            loan_id?: number | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active?: boolean;
+        };
         /** CreateUserRequest */
         CreateUserRequest: {
             /** Email */
@@ -781,6 +1473,37 @@ export interface components {
             /** Key */
             key: string;
         };
+        /** DailySpendingDayResponse */
+        DailySpendingDayResponse: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Amount */
+            amount: string;
+            /** Cumulative */
+            cumulative: string;
+        };
+        /** DailySpendingResponse */
+        DailySpendingResponse: {
+            /** Currency */
+            currency: string;
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            /** Total */
+            total: string;
+            /** Days */
+            days: components["schemas"]["DailySpendingDayResponse"][];
+        };
         /** EntryResponse */
         EntryResponse: {
             /** Account Id */
@@ -805,6 +1528,146 @@ export interface components {
             rate: string;
             source: components["schemas"]["RateSource"];
         };
+        /**
+         * Frequency
+         * @enum {string}
+         */
+        Frequency: "weekly" | "biweekly" | "monthly" | "semimonthly" | "yearly";
+        /** FundCardResponse */
+        FundCardResponse: {
+            /** Account Id */
+            account_id: number;
+            /** Name */
+            name: string;
+            /** Statement On */
+            statement_on: string | null;
+            /** Statement Payable */
+            statement_payable: string;
+            /** Payable */
+            payable: string;
+        };
+        /** FundCategoryResponse */
+        FundCategoryResponse: {
+            /** Category Id */
+            category_id: number;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id: number | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Ends On */
+            ends_on: string | null;
+        };
+        /** FundPeriodResponse */
+        FundPeriodResponse: {
+            /** Available At Start */
+            available_at_start: string;
+            /** Contributions */
+            contributions: string;
+            /** Spending */
+            spending: string;
+            /** Available */
+            available: string;
+        };
+        /** FundReportItemResponse */
+        FundReportItemResponse: {
+            /** Account Id */
+            account_id: number;
+            /** Name */
+            name: string;
+            /** Currency */
+            currency: string;
+            /** Balance */
+            balance: string;
+            /** Has Links */
+            has_links: boolean;
+            /** Categories */
+            categories: components["schemas"]["FundCategoryResponse"][];
+            /** Available */
+            available: string | null;
+            /** Payable */
+            payable: string | null;
+            /** Overpaid */
+            overpaid: boolean;
+            /** Cards */
+            cards: components["schemas"]["FundCardResponse"][];
+            this_period: components["schemas"]["FundPeriodResponse"] | null;
+        };
+        /** FundsReportResponse */
+        FundsReportResponse: {
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            period: components["schemas"]["ReportPeriodResponse"];
+            /** Funds */
+            funds: components["schemas"]["FundReportItemResponse"][];
+        };
+        /** GoalListResponse */
+        GoalListResponse: {
+            /** Currency */
+            currency: string;
+            /** Total Saved */
+            total_saved: string | null;
+            period: components["schemas"]["GoalPeriodResponse"];
+            /** Goals */
+            goals: components["schemas"]["GoalResponse"][];
+        };
+        /** GoalPeriodResponse */
+        GoalPeriodResponse: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+        };
+        /** GoalResponse */
+        GoalResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Account Id */
+            account_id: number;
+            /** Account Name */
+            account_name: string;
+            /** Currency */
+            currency: string;
+            /** Target Amount */
+            target_amount: string;
+            /** Target Date */
+            target_date: string | null;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Saved */
+            saved: string;
+            /** Progress Percent */
+            progress_percent: number;
+            /** Remaining */
+            remaining: string;
+            /** Months Left */
+            months_left: number | null;
+            /** Suggested Monthly */
+            suggested_monthly: string | null;
+            /** Contributed This Period */
+            contributed_this_period: string;
+            status: components["schemas"]["GoalState"];
+        };
+        /**
+         * GoalState
+         * @enum {string}
+         */
+        GoalState: "reached" | "overdue" | "in_progress";
         /** GroupSpendingResponse */
         GroupSpendingResponse: {
             /** Category Id */
@@ -820,6 +1683,94 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** InstallmentResponse */
+        InstallmentResponse: {
+            /** Number */
+            number: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+        };
+        /** LastDueResponse */
+        LastDueResponse: {
+            /** Number */
+            number: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Registered */
+            registered: boolean;
+        };
+        /**
+         * LineBehavior
+         * @enum {string}
+         */
+        LineBehavior: "fixed" | "variable";
+        /** LineFundResponse */
+        LineFundResponse: {
+            /** Account Id */
+            account_id: number;
+            /** Name */
+            name: string;
+            /** Available */
+            available: string;
+        };
+        /** LoanListResponse */
+        LoanListResponse: {
+            /** Currency */
+            currency: string;
+            /** Monthly Total */
+            monthly_total: string;
+            /** Average Income */
+            average_income: string | null;
+            /** Income Percent */
+            income_percent: number | null;
+            /** Loans */
+            loans: components["schemas"]["LoanResponse"][];
+        };
+        /** LoanResponse */
+        LoanResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Installment Amount */
+            installment_amount: string;
+            /** Installments Total */
+            installments_total: number;
+            /**
+             * First Due On
+             * Format: date
+             */
+            first_due_on: string;
+            /** Category Id */
+            category_id: number;
+            /** Category Name */
+            category_name: string;
+            /** Account Id */
+            account_id: number | null;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Paid */
+            paid: number;
+            /** Remaining */
+            remaining: number;
+            /**
+             * Last Installment On
+             * Format: date
+             */
+            last_installment_on: string;
+            /** Pending Amount */
+            pending_amount: string;
+            next_installment: components["schemas"]["InstallmentResponse"] | null;
+            last_due: components["schemas"]["LastDueResponse"] | null;
+            /** Recurrence Id */
+            recurrence_id: number | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -874,6 +1825,29 @@ export interface components {
             /** Accounts */
             accounts: components["schemas"]["NetWorthAccountResponse"][];
         };
+        /** OccurrenceResponse */
+        OccurrenceResponse: {
+            /** Recurrence Id */
+            recurrence_id: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            status: components["schemas"]["OccurrenceStatus"];
+            /** Transaction Id */
+            transaction_id: number | null;
+        };
+        /**
+         * OccurrenceStatus
+         * @enum {string}
+         */
+        OccurrenceStatus: "confirmed" | "skipped";
+        /**
+         * PaceStatus
+         * @enum {string}
+         */
+        PaceStatus: "over" | "under" | "on_pace";
         /** ParsedEntryResponse */
         ParsedEntryResponse: {
             kind: components["schemas"]["TransactionKind"];
@@ -902,6 +1876,28 @@ export interface components {
             category_match: components["schemas"]["CategoryMatch"];
             /** Low Confidence */
             low_confidence: boolean;
+        };
+        /** PlannedDayResponse */
+        PlannedDayResponse: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Planned */
+            planned: string;
+        };
+        /**
+         * PutBudgetLineRequest
+         * @description Create or change one line. Omitted fields keep the line's current values (a new line is
+         *     variable and without rollover).
+         */
+        PutBudgetLineRequest: {
+            /** Amount */
+            amount: string;
+            behavior?: components["schemas"]["LineBehavior"] | null;
+            /** Rollover */
+            rollover?: boolean | null;
         };
         /**
          * QuickEntryBody
@@ -937,10 +1933,80 @@ export interface components {
          * @enum {string}
          */
         RateSource: "manual" | "trm";
+        /**
+         * RecurrenceKind
+         * @enum {string}
+         */
+        RecurrenceKind: "income" | "expense" | "transfer";
+        /** RecurrenceResponse */
+        RecurrenceResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["RecurrenceKind"];
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Is Estimate */
+            is_estimate: boolean;
+            /** Account Id */
+            account_id: number;
+            /** To Account Id */
+            to_account_id: number | null;
+            /** Category Id */
+            category_id: number | null;
+            /** Description */
+            description: string | null;
+            /** Payee */
+            payee: string | null;
+            frequency: components["schemas"]["Frequency"];
+            /**
+             * Anchor On
+             * Format: date
+             */
+            anchor_on: string;
+            /** Ends On */
+            ends_on: string | null;
+            /** Days Of Month */
+            days_of_month: number[];
+            /** Loan Id */
+            loan_id: number | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Next Due On */
+            next_due_on: string | null;
+        };
         /** RefreshTokenRequest */
         RefreshTokenRequest: {
             /** Refresh Token */
             refresh_token: string;
+        };
+        /** ReplaceBudgetLinesRequest */
+        ReplaceBudgetLinesRequest: {
+            /** Lines */
+            lines: components["schemas"]["BudgetLineRequest"][];
+        };
+        /** ReplaceFundCategoriesRequest */
+        ReplaceFundCategoriesRequest: {
+            /** Category Ids */
+            category_ids: number[];
+            /** Starts On */
+            starts_on?: string | null;
+        };
+        /** ReportPeriodResponse */
+        ReportPeriodResponse: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
         };
         /**
          * Role
@@ -1020,7 +2086,7 @@ export interface components {
          * TransactionSource
          * @enum {string}
          */
-        TransactionSource: "manual" | "quick_entry" | "api" | "migration";
+        TransactionSource: "manual" | "quick_entry" | "api" | "migration" | "recurrence";
         /** TransferRequest */
         TransferRequest: {
             /** Occurred On */
@@ -1046,6 +2112,109 @@ export interface components {
             amount: string;
             /** To Amount */
             to_amount?: string | null;
+        };
+        /** UnbudgetedCategoryResponse */
+        UnbudgetedCategoryResponse: {
+            /** Category Id */
+            category_id: number;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id: number | null;
+            /** Spent */
+            spent: string;
+            /** Suggested Amount */
+            suggested_amount: string;
+        };
+        /** UnbudgetedResponse */
+        UnbudgetedResponse: {
+            /** Total */
+            total: string;
+            /** Categories */
+            categories: components["schemas"]["UnbudgetedCategoryResponse"][];
+        };
+        /** UpcomingInstallmentResponse */
+        UpcomingInstallmentResponse: {
+            /** Number */
+            number: number;
+            /** Total */
+            total: number;
+        };
+        /** UpcomingItemResponse */
+        UpcomingItemResponse: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "recurrence" | "card_payment";
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Is Estimate */
+            is_estimate: boolean;
+            /** Account Id */
+            account_id: number;
+            /** Recurrence Id */
+            recurrence_id?: number | null;
+            kind?: components["schemas"]["RecurrenceKind"] | null;
+            /** To Account Id */
+            to_account_id?: number | null;
+            /** Category Id */
+            category_id?: number | null;
+            /** Loan Id */
+            loan_id?: number | null;
+            installment?: components["schemas"]["UpcomingInstallmentResponse"] | null;
+            match?: components["schemas"]["UpcomingMatchResponse"] | null;
+            /** Statement On */
+            statement_on?: string | null;
+        };
+        /**
+         * UpcomingMatchResponse
+         * @description A recorded transaction that looks like the occurrence ("Parece registrado"): confirm
+         *     with its ``transaction_id`` to link it ("Es este").
+         */
+        UpcomingMatchResponse: {
+            /** Transaction Id */
+            transaction_id: number;
+            /**
+             * Occurred On
+             * Format: date
+             */
+            occurred_on: string;
+            /** Amount */
+            amount: string;
+            /** Description */
+            description: string;
+        };
+        /** UpcomingResponse */
+        UpcomingResponse: {
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            /** Items */
+            items: components["schemas"]["UpcomingItemResponse"][];
         };
         /**
          * UpdateAccountRequest
@@ -1076,6 +2245,13 @@ export interface components {
             /** Aliases */
             aliases?: string[] | null;
         };
+        /** UpdateBudgetSettingsRequest */
+        UpdateBudgetSettingsRequest: {
+            /** Start Day */
+            start_day: number;
+            /** Fixed Ramp Days */
+            fixed_ramp_days: number;
+        };
         /**
          * UpdateCategoryRequest
          * @description Partial update. ``parent_id: null`` turns a category into a group. The kind is fixed.
@@ -1091,6 +2267,72 @@ export interface components {
             color?: string | null;
             /** Sort Order */
             sort_order?: number | null;
+        };
+        /**
+         * UpdateGoalRequest
+         * @description Partial update: only the fields present in the body change.
+         */
+        UpdateGoalRequest: {
+            /** Name */
+            name?: string | null;
+            /** Account Id */
+            account_id?: number | null;
+            /** Target Amount */
+            target_amount?: string | null;
+            /** Target Date */
+            target_date?: string | null;
+        };
+        /**
+         * UpdateLoanRequest
+         * @description Partial update: only the fields present in the body change.
+         */
+        UpdateLoanRequest: {
+            /** Name */
+            name?: string | null;
+            /** Installment Amount */
+            installment_amount?: string | null;
+            /** Installments Total */
+            installments_total?: number | null;
+            /** First Due On */
+            first_due_on?: string | null;
+            /** Category Id */
+            category_id?: number | null;
+            /** Account Id */
+            account_id?: number | null;
+        };
+        /**
+         * UpdateRecurrenceRequest
+         * @description Partial update: only the fields present in the body change; null clears a field.
+         */
+        UpdateRecurrenceRequest: {
+            /** Name */
+            name?: string | null;
+            kind?: components["schemas"]["RecurrenceKind"] | null;
+            /** Amount */
+            amount?: string | null;
+            /** Is Estimate */
+            is_estimate?: boolean | null;
+            /** Account Id */
+            account_id?: number | null;
+            /** To Account Id */
+            to_account_id?: number | null;
+            /** Category Id */
+            category_id?: number | null;
+            /** Description */
+            description?: string | null;
+            /** Payee */
+            payee?: string | null;
+            frequency?: components["schemas"]["Frequency"] | null;
+            /** Anchor On */
+            anchor_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /** Days Of Month */
+            days_of_month?: number[] | null;
+            /** Loan Id */
+            loan_id?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /**
          * UpdateTransactionRequest
@@ -2215,6 +3457,58 @@ export interface operations {
             };
         };
     };
+    read_daily_spending_v1_reports_daily_spending_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailySpendingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_card_statements_v1_reports_card_statements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardStatementsResponse"];
+                };
+            };
+        };
+    };
     create_quick_entry_v1_quick_entries_post: {
         parameters: {
             query?: never;
@@ -2276,6 +3570,862 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuickEntryPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_budget_settings_v1_budget_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetSettingsResponse"];
+                };
+            };
+        };
+    };
+    update_budget_settings_v1_budget_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBudgetSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetSettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_budget_lines_v1_budgets__starts_on__lines_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description First day of the budget period */
+                starts_on: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceBudgetLinesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_budget_line_v1_budgets__starts_on__lines__category_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description First day of the budget period */
+                starts_on: string;
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutBudgetLineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_budget_line_v1_budgets__starts_on__lines__category_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description First day of the budget period */
+                starts_on: string;
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_budget_status_v1_reports_budget_status_get: {
+        parameters: {
+            query?: {
+                /** @description Defaults to today */
+                on?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fund_categories_v1_accounts__account_id__fund_categories_get: {
+        parameters: {
+            query?: {
+                include_closed?: boolean;
+            };
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundCategoryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_fund_categories_v1_accounts__account_id__fund_categories_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceFundCategoriesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundCategoryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_funds_report_v1_reports_funds_get: {
+        parameters: {
+            query?: {
+                /** @description Defaults to today */
+                on?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundsReportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_goals_v1_goals_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_goal_v1_goals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGoalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_goal_v1_goals__goal_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_goal_v1_goals__goal_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGoalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_goal_v1_goals__goal_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_loans_v1_loans_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_loan_v1_loans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLoanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_loan_v1_loans__loan_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_loan_v1_loans__loan_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLoanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_loan_v1_loans__loan_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_recurrences_v1_recurrences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceResponse"][];
+                };
+            };
+        };
+    };
+    create_recurrence_v1_recurrences_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecurrenceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recurrence_v1_recurrences__recurrence_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurrence_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_recurrence_v1_recurrences__recurrence_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurrence_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecurrenceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_occurrence_v1_recurrences__recurrence_id__occurrences__due_on__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurrence_id: number;
+                /** @description Due date of the occurrence */
+                due_on: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmOccurrenceRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmedOccurrenceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skip_occurrence_v1_recurrences__recurrence_id__occurrences__due_on__skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurrence_id: number;
+                /** @description Due date of the occurrence */
+                due_on: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrenceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_occurrence_v1_recurrences__recurrence_id__occurrences__due_on__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recurrence_id: number;
+                /** @description Due date of the occurrence */
+                due_on: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_upcoming_v1_reports_upcoming_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpcomingResponse"];
                 };
             };
             /** @description Validation Error */

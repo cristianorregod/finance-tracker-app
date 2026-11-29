@@ -9,9 +9,11 @@ interface PageHeaderProps {
   sub?: ReactNode
   back?: { to: string; label: string; mobileOnly?: boolean }
   actions?: ReactNode
+  /** Phones only: an icon link to the "Más" hub, on the pages of the bottom tabs. */
+  moreTo?: string
 }
 
-export function PageHeader({ title, sub, back, actions }: PageHeaderProps) {
+export function PageHeader({ title, sub, back, actions, moreTo }: PageHeaderProps) {
   return (
     <header className={styles.header}>
       <div>
@@ -24,7 +26,16 @@ export function PageHeader({ title, sub, back, actions }: PageHeaderProps) {
         <h1>{title}</h1>
         {sub ? <p className={styles.sub}>{sub}</p> : null}
       </div>
-      {actions ? <div className={styles.actions}>{actions}</div> : null}
+      {actions || moreTo ? (
+        <div className={styles.actions}>
+          {actions}
+          {moreTo ? (
+            <Link className={cx(styles.more, 'm-only')} to={moreTo} aria-label="Más secciones">
+              <Icon name="grid" size={20} />
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
     </header>
   )
 }

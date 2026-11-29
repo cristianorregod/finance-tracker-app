@@ -22,7 +22,7 @@ export function ApiKeysPage() {
       <PageHeader
         title="API keys"
         sub="Para registrar movimientos desde Atajos de iPhone sin abrir la app."
-        back={{ to: '/mas', label: 'Ajustes', mobileOnly: true }}
+        back={{ to: '/ajustes', label: 'Ajustes', mobileOnly: true }}
         actions={
           <Button size="sm" onClick={() => setCreating(true)}>
             Crear API key

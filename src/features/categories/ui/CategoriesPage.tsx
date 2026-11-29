@@ -32,7 +32,7 @@ export function CategoriesPage() {
       <PageHeader
         title="Categorías"
         sub="Cada grupo es una línea de color; sus categorías, las estaciones."
-        back={{ to: '/mas', label: 'Ajustes', mobileOnly: true }}
+        back={{ to: '/ajustes', label: 'Ajustes', mobileOnly: true }}
         actions={
           <Button size="sm" onClick={() => setEditing({ type: 'new' })}>
             + Nuevo grupo

@@ -66,7 +66,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={title} sub={sub} />
+      <PageHeader title={title} sub={sub} moreTo="/mas" />
       <div className={styles.dash}>
         <div className={styles.col}>
           <Panel

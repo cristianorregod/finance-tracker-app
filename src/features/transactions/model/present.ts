@@ -16,6 +16,7 @@ export const SOURCE_LABELS: Record<TransactionSource, string> = {
   quick_entry: 'captura rápida',
   api: 'registro por API',
   migration: 'migrado',
+  recurrence: 'pago recurrente',
 }
 
 const MUTED_LINE = 'var(--mute)'
