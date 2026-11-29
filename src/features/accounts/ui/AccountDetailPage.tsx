@@ -1,0 +1,68 @@
+import { type ReactNode, useState } from 'react'
+import { useParams } from 'react-router'
+import { describeError } from '@/shared/api/errors'
+import type { Account } from '@/shared/api/types'
+import { showToast } from '@/shared/ui/molecules/toast-store'
+import { PageHeader } from '@/shared/ui/molecules/PageHeader'
+import { EmptyState, Panel } from '@/shared/ui/molecules/Panel'
+import { useAccount, useSetAccountArchived, useUpdateAccount } from '../api/queries'
+import { toUpdateAccountBody } from '../model/account-form'
+import { AccountFormSheet } from './AccountFormSheet'
+import { AccountSummary } from './AccountSummary'
+import styles from './Accounts.module.css'
+
+interface AccountDetailPageProps {
+  /** The account's movements (provided by the app, from the transactions feature). */
+  renderMovements?: (account: Account) => ReactNode
+  onPayCard?: (cardId: number) => void
+}
+
+export function AccountDetailPage({ renderMovements, onPayCard }: AccountDetailPageProps) {
+  const id = Number(useParams().id)
+  const account = useAccount(id)
+  const update = useUpdateAccount(id)
+  const setArchived = useSetAccountArchived(id)
+  const [editing, setEditing] = useState(false)
+  const back = { to: '/cuentas', label: 'Cuentas' }
+
+  if (account.isPending || account.error || !account.data) {
+    return (
+      <>
+        <PageHeader title="Cuenta" back={back} />
+        <Panel>
+          <EmptyState>{account.error ? describeError(account.error) : 'Cargando…'}</EmptyState>
+        </Panel>
+      </>
+    )
+  }
+
+  const data = account.data
+  const toggleArchived = () =>
+    setArchived.mutate(!data.is_archived, {
+      onSuccess: () => showToast({ message: data.is_archived ? 'Cuenta restaurada' : 'Cuenta archivada' }),
+      onError: (error) => showToast({ message: describeError(error) }),
+    })
+
+  return (
+    <>
+      <PageHeader title={data.name} back={back} />
+      <div className={styles.detailGrid}>
+        <AccountSummary
+          account={data}
+          onEdit={() => setEditing(true)}
+          onToggleArchived={toggleArchived}
+          archiving={setArchived.isPending}
+          onPay={onPayCard && !data.is_archived ? () => onPayCard(data.id) : undefined}
+        />
+        {renderMovements ? renderMovements(data) : null}
+      </div>
+      {editing ? (
+        <AccountFormSheet
+          account={data}
+          onSubmit={(values) => update.mutateAsync(toUpdateAccountBody(values))}
+          onClose={() => setEditing(false)}
+        />
+      ) : null}
+    </>
+  )
+}

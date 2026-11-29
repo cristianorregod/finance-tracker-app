@@ -1,0 +1,40 @@
+.stackbar {
+  display: flex;
+  height: 22px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.stackbar > b {
+  background: var(--c);
+  height: 100%;
+  flex: none;
+}
+
+.stackbar > b + b {
+  box-shadow: inset 2px 0 var(--card);
+}
+
+.legend {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.legend i {
+  display: inline-block;
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 6px;
+  background: var(--c);
+}
+
+.legend i.dashed {
+  background: repeating-linear-gradient(90deg, var(--mute) 0 5px, transparent 5px 9px);
+  height: 3px;
+}
