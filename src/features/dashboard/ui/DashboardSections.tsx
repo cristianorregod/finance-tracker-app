@@ -7,14 +7,8 @@ import { BASE_CURRENCY, formatMoney, formatShort, type Minor, toMinor } from '@/
 import { StackBar } from '@/shared/ui/molecules/StackBar'
 import { EmptyState, Panel, PanelLink } from '@/shared/ui/molecules/Panel'
 import type { CardPayment } from '@/features/accounts/model/cards'
+import type { Kpi } from '../model/pace'
 import styles from './Dashboard.module.css'
-
-export interface Kpi {
-  label: string
-  value: string
-  note: string
-  bad?: boolean
-}
 
 export function Kpis({ items, className }: { items: Kpi[]; className?: string }) {
   return (

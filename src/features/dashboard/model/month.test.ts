@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeTransactions } from '@/test/fixtures'
-import { cumulativeSpending, monthlyFlows, monthWindow, spendingHeadline } from './month'
+import { cumulativeFromDaily, monthlyFlows, monthWindow, spendingHeadline } from './month'
 
 describe('month window', () => {
   it('compares with the same day of last month', () => {
@@ -22,15 +21,14 @@ describe('month window', () => {
 })
 
 describe('cumulative spending', () => {
-  it('adds expenses and subtracts refunds per day, ignoring transfers and income', () => {
-    const series = cumulativeSpending(makeTransactions(), '2026-11-01', 28)
-    expect(series).toHaveLength(29)
-    expect(series[16]).toBe(0n)
-    // 17 nov: USD expense valued 52.611 − refund 80.000
-    expect(series[17]).toBe(5_261_100n - 8_000_000n)
-    // 22 nov: split purchase 228.000
-    expect(series[22]).toBe(5_261_100n - 8_000_000n + 22_800_000n)
-    expect(series[28]).toBe(5_261_100n - 8_000_000n + 22_800_000n + 1_200_000n)
+  it('reads the running total of the daily-spending report', () => {
+    expect(
+      cumulativeFromDaily([
+        { date: '2026-11-01', amount: '0', cumulative: '0' },
+        { date: '2026-11-02', amount: '45000', cumulative: '45000' },
+        { date: '2026-11-03', amount: '-80000.50', cumulative: '-35000.50' },
+      ]),
+    ).toEqual([0n, 0n, 4_500_000n, -3_500_050n])
   })
 })
 

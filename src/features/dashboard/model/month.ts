@@ -1,7 +1,6 @@
-import type { CashFlow, Transaction } from '@/shared/api/types'
+import type { CashFlow, DailySpendingDay } from '@/shared/api/types'
 import { addMonths, daysInMonth, type ISODate, parseISODate, startOfMonth, toISODate } from '@/shared/lib/dates'
 import { BASE_CURRENCY, formatMoney, type Minor, toMinor } from '@/shared/lib/money'
-import { spendingOf } from '@/features/transactions/model/grouping'
 
 export interface MonthWindow {
   today: ISODate
@@ -34,19 +33,12 @@ export function monthWindow(today: ISODate): MonthWindow {
 }
 
 /**
- * Cumulative net spending (expenses minus refunds, base currency) per day of a month:
- * index d holds the total from day 1 to day d (index 0 is 0). Stops at `untilDay`.
+ * Cumulative net spending read from the daily-spending report: index d holds the running total
+ * through the d-th day of the range (index 0 is 0). Days after the last one reported repeat
+ * nothing: the series simply ends there.
  */
-export function cumulativeSpending(transactions: Transaction[], monthStart: ISODate, untilDay: number): Minor[] {
-  const prefix = monthStart.slice(0, 8)
-  const daily: Minor[] = Array.from({ length: untilDay + 1 }, () => 0n)
-  for (const transaction of transactions) {
-    if (!transaction.occurred_on.startsWith(prefix)) continue
-    const day = Number(transaction.occurred_on.slice(8, 10))
-    if (day >= 1 && day <= untilDay) daily[day] = (daily[day] ?? 0n) + spendingOf(transaction)
-  }
-  let running = 0n
-  return daily.map((value) => (running += value))
+export function cumulativeFromDaily(days: DailySpendingDay[]): Minor[] {
+  return [0n, ...days.map((day) => toMinor(day.cumulative, BASE_CURRENCY))]
 }
 
 const THRESHOLD = 100_000n // $ 1.000: closer than that reads as "the same"

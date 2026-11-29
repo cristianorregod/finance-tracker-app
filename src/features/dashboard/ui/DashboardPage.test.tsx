@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '@/test/db'
 import { makeTransaction } from '@/test/fixtures'
+import { seedPaceRecipe } from '@/test/recipes'
 import { renderApp } from '@/test/render'
 
 const expense = (id: number, date: string, amount: string, categoryId = 32) =>
@@ -54,5 +55,29 @@ describe('dashboard', () => {
     expect(within(recent).getByRole('link', { name: 'Ver todos' })).toHaveAttribute('href', '/movimientos')
     expect(screen.getByRole('img', { name: /Gasto acumulado de este mes/ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Ingresos y gastos de 6 meses' })).toBeInTheDocument()
+  })
+
+  it('measures the period against the budget’s pace (recetario 4.1)', async () => {
+    seedPaceRecipe()
+    vi.setSystemTime(new Date('2026-11-30T15:00:00Z'))
+    renderApp({ route: '/' })
+
+    expect(await screen.findByRole('heading', { name: 'Vas $\u00a0220.000 por encima del ritmo' })).toBeInTheDocument()
+    expect(
+      await screen.findByText('25 nov – 24 dic · día 6 de 30. El ritmo cuenta los gastos fijos en los primeros 10 días.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ritmo del presupuesto' })).toBeInTheDocument()
+
+    const kpis = screen.getByRole('region', { name: 'Cifras del mes' })
+    expect(within(kpis).getByText('2,6 M')).toBeInTheDocument()
+    expect(within(kpis).getByText('de 4,9 M presupuestados')).toBeInTheDocument()
+    expect(within(kpis).getByText('Disponible')).toBeInTheDocument()
+    expect(within(kpis).getByText('para 24 días')).toBeInTheDocument()
+    expect(within(kpis).getByText('ninguno')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('img', {
+        name: 'Gasto acumulado del periodo frente al ritmo planeado: 2,6 M hoy, 2,38 M planeado a hoy, 4,9 M de presupuesto',
+      }),
+    ).toBeInTheDocument()
   })
 })
