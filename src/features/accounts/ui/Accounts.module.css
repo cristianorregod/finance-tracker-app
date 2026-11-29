@@ -137,3 +137,44 @@
   font-size: 14px;
   margin-top: 6px;
 }
+
+.fundFigures .cardFigures {
+  margin-bottom: 4px;
+}
+
+.warning {
+  color: var(--neg);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 8px;
+}
+
+.payable {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 0;
+  font-size: 14px;
+}
+
+.payable small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.statement {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.statement b {
+  font-variant-numeric: tabular-nums;
+}
+
+.statementCycle {
+  color: var(--mute);
+  font-size: 13px;
+  margin: 0 0 12px;
+}

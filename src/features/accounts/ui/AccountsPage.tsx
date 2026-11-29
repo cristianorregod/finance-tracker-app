@@ -1,19 +1,22 @@
 import { useState } from 'react'
 import { useAccounts, useCreateAccount, useNetWorth } from '../api/queries'
 import { useExchangeRates } from '../api/exchange-rates'
+import { useCardStatements, useFundsReport } from '../api/planning'
 import { toCreateAccountBody } from '../model/account-form'
 import { AccountFormSheet } from './AccountFormSheet'
 import { AccountsView } from './AccountsView'
 
 interface AccountsPageProps {
-  /** Opens a prefilled transfer to pay the card (wired by the app). */
-  onPayCard?: (cardId: number) => void
+  /** Opens a prefilled transfer to pay the card, optionally from a fund (wired by the app). */
+  onPayCard?: (cardId: number, fromId?: number) => void
 }
 
 export function AccountsPage({ onPayCard }: AccountsPageProps) {
   const accounts = useAccounts(true)
   const netWorth = useNetWorth()
   const rates = useExchangeRates('USD')
+  const funds = useFundsReport()
+  const statements = useCardStatements()
   const create = useCreateAccount()
   const [creating, setCreating] = useState(false)
   const all = accounts.data ?? []
@@ -30,7 +33,9 @@ export function AccountsPage({ onPayCard }: AccountsPageProps) {
         loading={accounts.isPending}
         error={accounts.error}
         onCreate={() => setCreating(true)}
-        onPayCard={onPayCard ? (card) => onPayCard(card.id) : undefined}
+        funds={funds.data?.funds}
+        statements={statements.data?.cards}
+        onPayCard={onPayCard}
       />
       {creating ? (
         <AccountFormSheet

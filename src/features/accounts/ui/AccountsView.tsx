@@ -1,5 +1,5 @@
 import { describeError } from '@/shared/api/errors'
-import type { Account, ExchangeRate, NetWorth } from '@/shared/api/types'
+import type { Account, CardStatement, ExchangeRate, FundReportItem, NetWorth } from '@/shared/api/types'
 import { formatDay } from '@/shared/lib/dates'
 import { BASE_CURRENCY, formatMoney, toMinor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
@@ -12,6 +12,7 @@ import { rateToMinor } from '../model/rates'
 import { AccountRow } from './AccountRow'
 import styles from './Accounts.module.css'
 import { CardItem } from './CardItem'
+import { FundItem } from './FundItem'
 import { NetWorthBars } from './NetWorthBars'
 
 interface AccountsViewProps {
@@ -22,8 +23,13 @@ interface AccountsViewProps {
   latestRate?: ExchangeRate
   loading: boolean
   error: unknown
+  /** Rows of the funds report (available, payable), by fund. */
+  funds?: FundReportItem[]
+  /** Estimated card statements. */
+  statements?: CardStatement[]
   onCreate: () => void
-  onPayCard?: (card: Account) => void
+  /** Pay a card, optionally from a given account (a fund paying its share of the statement). */
+  onPayCard?: (cardId: number, fromId?: number) => void
 }
 
 export function AccountsView({
@@ -34,10 +40,14 @@ export function AccountsView({
   latestRate,
   loading,
   error,
+  funds,
+  statements,
   onCreate,
   onPayCard,
 }: AccountsViewProps) {
-  const { local, funds, foreign, cards } = groupAccounts(accounts)
+  const fundById = new Map((funds ?? []).map((item) => [item.account_id, item]))
+  const statementById = new Map((statements ?? []).map((item) => [item.account_id, item]))
+  const { local, funds: fundAccounts, foreign, cards } = groupAccounts(accounts)
   const title = netWorth ? `Patrimonio ${formatMoney(toMinor(netWorth.net_worth, BASE_CURRENCY))}` : 'Cuentas'
   const sub = netWorthError
     ? describeError(netWorthError)
@@ -89,7 +99,7 @@ export function AccountsView({
                 </RowList>
               </Panel>
             ) : null}
-            {funds.length ? (
+            {fundAccounts.length ? (
               <Panel
                 title={
                   <h2 className={styles.groupTitle}>
@@ -100,14 +110,13 @@ export function AccountsView({
                   </h2>
                 }
               >
-                <RowList>
-                  {funds.map((account) => (
-                    <AccountRow key={account.id} account={account} />
-                  ))}
-                </RowList>
+                {fundAccounts.map((account) => (
+                  <FundItem key={account.id} account={account} item={fundById.get(account.id)} onPayCard={onPayCard} />
+                ))}
                 <p className={styles.panelNote}>
-                  Dinero apartado para un fin. Pagar la tarjeta con un fondo es una transferencia; los rendimientos se
-                  ajustan con “Conciliar saldo”.
+                  Dinero apartado para un fin. El disponible descuenta lo gastado en sus categorías con cualquier cuenta;
+                  “por pagar” es lo que el fondo aún debe transferir a las tarjetas. Los rendimientos se ajustan con
+                  “Conciliar saldo”.
                 </p>
               </Panel>
             ) : null}
@@ -126,7 +135,12 @@ export function AccountsView({
             {cards.length ? (
               <Panel title="Tarjetas de crédito">
                 {cards.map((account) => (
-                  <CardItem key={account.id} account={account} onPay={onPayCard} />
+                  <CardItem
+                    key={account.id}
+                    account={account}
+                    statement={statementById.get(account.id)}
+                    onPay={onPayCard ? (card) => onPayCard(card.id) : undefined}
+                  />
                 ))}
               </Panel>
             ) : null}

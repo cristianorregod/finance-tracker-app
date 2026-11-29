@@ -174,14 +174,15 @@ describe('quick entry', () => {
     await user.click(await screen.findByRole('button', { name: 'Pagar tarjeta' }))
     const sheet = await screen.findByRole('dialog', { name: 'Nuevo movimiento' })
     expect(within(sheet).getByRole('button', { name: 'Transferir' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(sheet).getByRole('textbox', { name: 'Monto' })).toHaveValue('1.850.000')
+    // The estimated amount due of the 20 nov statement, not the whole debt.
+    expect(within(sheet).getByRole('textbox', { name: 'Monto' })).toHaveValue('1.610.000')
     expect(within(sheet).getByLabelText('Desde')).toHaveValue('1')
     expect(within(sheet).getByLabelText('Hacia')).toHaveValue('4')
     expect(within(sheet).getByLabelText('Descripción')).toHaveValue('Pago tarjeta Tarjeta Visa')
 
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }))
     expect(await screen.findByText('Transferencia guardada')).toBeInTheDocument()
-    expect(writes[0]?.body).toMatchObject({ kind: 'transfer', from_account_id: 1, to_account_id: 4, amount: '1850000' })
+    expect(writes[0]?.body).toMatchObject({ kind: 'transfer', from_account_id: 1, to_account_id: 4, amount: '1610000' })
   })
 
   it('edits a movement from its detail sheet and can undo the edit', async () => {

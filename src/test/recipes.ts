@@ -52,6 +52,17 @@ export const FUND_ID = 5
  */
 export function seedFundRecipe(): void {
   db.today = '2026-11-24'
+  const visa = db.accounts.find((account) => account.id === 4)!
+  Object.assign(visa, { balance: '-750000', balance_base: '-750000', available_credit: '7250000' })
+  db.cardStatements = [
+    {
+      ...db.cardStatements[0]!,
+      balance: '-750000',
+      statement_balance: '-550000',
+      amount_due: '550000',
+      current_cycle: '200000',
+    },
+  ]
   db.accounts.push(
     makeAccount({ id: FUND_ID, name: 'Fondo de mercado', type: 'fund', balance: '1000000', balance_base: '1000000', color: '#00a05a' }),
   )

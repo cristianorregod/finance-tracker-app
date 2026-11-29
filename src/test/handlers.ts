@@ -466,6 +466,13 @@ export const budgetHandlers = [
   }),
 ]
 
+export const fundHandlers = [
+  http.get(apiUrl('/v1/reports/funds'), () =>
+    HttpResponse.json({ on: db.today, period: { starts_on: '2026-11-01', ends_on: '2026-11-30' }, funds: db.funds }),
+  ),
+  http.get(apiUrl('/v1/reports/card-statements'), () => HttpResponse.json({ on: db.today, cards: db.cardStatements })),
+]
+
 export const handlers = [
   ...authHandlers,
   ...accountHandlers,
@@ -474,4 +481,5 @@ export const handlers = [
   ...reportHandlers,
   ...apiKeyHandlers,
   ...budgetHandlers,
+  ...fundHandlers,
 ]

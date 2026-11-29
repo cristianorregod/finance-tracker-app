@@ -1,19 +1,22 @@
-import type { Account } from '@/shared/api/types'
+import type { Account, CardStatement } from '@/shared/api/types'
 import { formatMoney, formatShort, toMinor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
 import { Track } from '@/shared/ui/atoms/Track'
 import { accountColor, cardDaysLabel } from '../model/accounts'
-import { cardUsage } from '../model/cards'
+import { cardUsage, statementView } from '../model/cards'
 import { AccountRow } from './AccountRow'
 import styles from './Accounts.module.css'
 
 interface CardItemProps {
   account: Account
+  /** The estimated statement (amount due, due date and current cycle), when known. */
+  statement?: CardStatement
   onPay?: (account: Account) => void
 }
 
-/** A credit card: debt, usage of the limit, available credit and the pay shortcut. */
-export function CardItem({ account, onPay }: CardItemProps) {
+/** A credit card: debt, usage of the limit, available credit, next payment and the pay shortcut. */
+export function CardItem({ account, statement, onPay }: CardItemProps) {
+  const view = statement ? statementView(statement) : null
   const limit = account.credit_limit ? toMinor(account.credit_limit, account.currency) : null
   const available = account.available_credit ? toMinor(account.available_credit, account.currency) : null
   return (
@@ -34,11 +37,25 @@ export function CardItem({ account, onPay }: CardItemProps) {
           <span className="muted">Sin cupo registrado</span>
         </div>
       )}
+      {view ? <StatementLines headline={view.headline} estimated={view.estimated} cycle={view.cycle} /> : null}
       {onPay ? (
         <Button size="sm" onClick={() => onPay(account)}>
           Pagar tarjeta
         </Button>
       ) : null}
     </div>
+  )
+}
+
+/** "Próximo pago $ 1.300.000 · 5 dic (estimado)" and the current cycle. */
+export function StatementLines({ headline, estimated, cycle }: { headline: string; estimated: boolean; cycle: string | null }) {
+  return (
+    <>
+      <p className={styles.statement}>
+        <b>{headline}</b>
+        {estimated ? <span className="muted"> (estimado)</span> : null}
+      </p>
+      {cycle ? <p className={styles.statementCycle}>{cycle}</p> : null}
+    </>
   )
 }

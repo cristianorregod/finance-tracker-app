@@ -1,13 +1,14 @@
 import { useMemo } from 'react'
 import { describeError } from '@/shared/api/errors'
-import type { Account } from '@/shared/api/types'
+import type { Account, CardStatement, FundsReport } from '@/shared/api/types'
 import { todayISO } from '@/shared/lib/dates'
 import { formatAmountInput, toMinor } from '@/shared/lib/money'
 import { Sheet, SheetHeader } from '@/shared/ui/molecules/Sheet'
 import { showToast } from '@/shared/ui/molecules/toast-store'
 import { useAccounts } from '@/features/accounts/api/queries'
 import { useExchangeRates } from '@/features/accounts/api/exchange-rates'
-import { cardDebt } from '@/features/accounts/model/cards'
+import { useCardStatements, useFundsReport } from '@/features/accounts/api/planning'
+import { cardPaymentAmount } from '@/features/accounts/model/cards'
 import { useCategories } from '@/features/categories/api/queries'
 import { buildCategoryIndex } from '@/features/categories/model/categories'
 import { useRecentTransactions, useTransaction } from '@/features/transactions/api/queries'
@@ -36,7 +37,10 @@ export type EntryRequest =
       /** API decimal string in the source account's currency. */
       amount?: string
       description?: string
-      /** Prefill a transfer that pays this card's current debt. */
+      /**
+       * Prefill a transfer that pays this card: its estimated amount due, or the share of the
+       * statement that the paying fund owes when `fromId` is a fund.
+       */
       payCardId?: number
     }
   | { mode: 'edit'; id: number }
@@ -46,7 +50,16 @@ interface EntrySheetProps {
   onClose: () => void
 }
 
-function initialDraft(request: Extract<EntryRequest, { mode: 'create' }>, accounts: Account[]): Draft {
+interface PaymentReports {
+  statements?: CardStatement[]
+  funds?: FundsReport['funds']
+}
+
+function initialDraft(
+  request: Extract<EntryRequest, { mode: 'create' }>,
+  accounts: Account[],
+  reports: PaymentReports,
+): Draft {
   const active = accounts.filter((account) => !account.is_archived)
   const card = request.payCardId ? active.find((account) => account.id === request.payCardId) : undefined
   const kind: EntryKind = card ? 'transfer' : request.kind
@@ -59,9 +72,14 @@ function initialDraft(request: Extract<EntryRequest, { mode: 'create' }>, accoun
   const toAccountId =
     kind === 'transfer' ? (card?.id ?? request.toId ?? defaultTransferTarget(accountId, active)) : null
   const currency = source?.currency ?? 'COP'
+  const statement = card ? reports.statements?.find((item) => item.account_id === card.id) : undefined
+  const fundCard = card
+    ? reports.funds?.find((fund) => fund.account_id === accountId)?.cards.find((item) => item.account_id === card.id)
+    : undefined
+  const due = card ? cardPaymentAmount(card, statement, fundCard) : 0n
   const amount = card
-    ? cardDebt(card) > 0n
-      ? formatAmountInput(cardDebt(card), card.currency)
+    ? due > 0n
+      ? formatAmountInput(due, card.currency)
       : ''
     : request.amount
       ? formatAmountInput(toMinor(request.amount, currency), currency)
@@ -88,6 +106,9 @@ export function EntrySheet({ request, onClose }: EntrySheetProps) {
   const recent = useRecentTransactions(100)
   const rates = useExchangeRates('USD')
   const original = useTransaction(editing ? request.id : null)
+  const paying = request.mode === 'create' && Boolean(request.payCardId)
+  const statements = useCardStatements(paying)
+  const funds = useFundsReport(paying)
   const create = useCreateEntry()
   const update = useUpdateEntry()
   const { removeCreated, restore } = useEntryUndo()
@@ -101,7 +122,10 @@ export function EntrySheet({ request, onClose }: EntrySheetProps) {
     [accounts.data, categories.data],
   )
 
-  const loading = !accounts.data || !categories.data || (editing && !original.data)
+  // A card payment waits for the statements so the amount is prefilled once; a failed report
+  // falls back to the current debt.
+  const reportsPending = paying && ((statements.isPending && !statements.error) || (funds.isPending && !funds.error))
+  const loading = !accounts.data || !categories.data || (editing && !original.data) || reportsPending
   const loadError = accounts.error ?? categories.error ?? original.error
   const notEditable = editing && original.data && (original.data.group_id || original.data.kind === 'adjustment')
 
@@ -126,7 +150,10 @@ export function EntrySheet({ request, onClose }: EntrySheetProps) {
   const usedIds = new Set(original.data?.entries.map((entry) => entry.account_id) ?? [])
   const choosable = all.filter((account) => !account.is_archived || usedIds.has(account.id))
   const initial =
-    request.mode === 'edit' && original.data ? draftFromTransaction(original.data) : initialDraft(request as Extract<EntryRequest, { mode: 'create' }>, all)
+    request.mode === 'edit' && original.data ? draftFromTransaction(original.data) : initialDraft(request as Extract<EntryRequest, { mode: 'create' }>, all, {
+          statements: statements.data?.cards,
+          funds: funds.data?.funds,
+        })
 
   const onSubmit = (draft: Draft, submission: Submission) => {
     if (request.mode === 'edit' && original.data) {

@@ -1,4 +1,4 @@
-import type { Account } from '@/shared/api/types'
+import type { Account, CardStatement } from '@/shared/api/types'
 import { formatDayMonth, todayISO } from '@/shared/lib/dates'
 import { BASE_CURRENCY, formatMoney, formatSigned, toMinor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
@@ -12,6 +12,8 @@ import styles from './Accounts.module.css'
 
 interface AccountSummaryProps {
   account: Account
+  /** A card's estimated statement, when known. */
+  statement?: CardStatement
   onEdit: () => void
   onToggleArchived: () => void
   archiving: boolean
@@ -22,6 +24,7 @@ interface AccountSummaryProps {
 
 export function AccountSummary({
   account,
+  statement,
   onEdit,
   onToggleArchived,
   archiving,
@@ -56,12 +59,33 @@ export function AccountSummary({
               <KeyValue label="Disponible">{formatMoney(available, account.currency)}</KeyValue>
             ) : null}
             {account.statement_day ? <KeyValue label="Día de corte">{account.statement_day}</KeyValue> : null}
-            {account.payment_due_day ? (
+            {statement?.statement_on && statement.due_on ? (
+              <>
+                <KeyValue label="Próximo pago (estimado)">
+                  {formatMoney(toMinor(statement.amount_due, statement.currency), statement.currency)} ·{' '}
+                  {formatDayMonth(statement.due_on)}
+                </KeyValue>
+                <KeyValue label={`Saldo al corte del ${formatDayMonth(statement.statement_on)}`}>
+                  {formatSigned(toMinor(statement.statement_balance ?? '0', statement.currency), statement.currency)}
+                </KeyValue>
+                <KeyValue label="Abonos desde el corte">
+                  {formatMoney(toMinor(statement.payments_since_statement ?? '0', statement.currency), statement.currency)}
+                </KeyValue>
+                <KeyValue label="Ciclo en curso">
+                  {formatMoney(toMinor(statement.current_cycle ?? '0', statement.currency), statement.currency)}
+                </KeyValue>
+              </>
+            ) : account.payment_due_day ? (
               <KeyValue label="Próximo pago">
                 {formatDayMonth(nextMonthlyDate(todayISO(), account.payment_due_day))}
               </KeyValue>
             ) : null}
           </div>
+          {statement?.statement_on ? (
+            <p className={styles.panelNote}>
+              Estimado: el banco puede aplicar las compras en otra fecha que la de registro.
+            </p>
+          ) : null}
         </>
       ) : null}
       <div className={styles.actions}>

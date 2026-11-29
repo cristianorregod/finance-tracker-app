@@ -5,6 +5,11 @@ import { useSheetParams } from '@/shared/hooks/useSheetParams'
 export function useOpenEntry() {
   const { openSheet } = useSheetParams()
   const openNew = useCallback(() => openSheet({ nuevo: 'gasto' }), [openSheet])
-  const payCard = useCallback((cardId: number) => openSheet({ nuevo: 'transferencia', pagar: String(cardId) }), [openSheet])
+  /** A transfer that pays the card; from a fund it prefills that fund's share of the statement. */
+  const payCard = useCallback(
+    (cardId: number, fromId?: number) =>
+      openSheet({ nuevo: 'transferencia', pagar: String(cardId), ...(fromId ? { desde: String(fromId) } : {}) }),
+    [openSheet],
+  )
   return { openNew, payCard }
 }

@@ -7,8 +7,10 @@ import { formatSigned, type Minor } from '@/shared/lib/money'
 import { showToast } from '@/shared/ui/molecules/toast-store'
 import { PageHeader } from '@/shared/ui/molecules/PageHeader'
 import { EmptyState, Panel } from '@/shared/ui/molecules/Panel'
+import { useCardStatements } from '../api/planning'
 import { useAccount, useReconcileAccount, useSetAccountArchived, useUpdateAccount } from '../api/queries'
 import { toUpdateAccountBody } from '../model/account-form'
+import { isCard } from '../model/accounts'
 import { toReconciliationBody } from '../model/reconcile'
 import { AccountFormSheet } from './AccountFormSheet'
 import { AccountSummary } from './AccountSummary'
@@ -18,7 +20,8 @@ import { ReconcileSheet } from './ReconcileSheet'
 interface AccountDetailPageProps {
   /** The account's movements (provided by the app, from the transactions feature). */
   renderMovements?: (account: Account) => ReactNode
-  onPayCard?: (cardId: number) => void
+  /** Pay a card, optionally from a given account (a fund paying its share of the statement). */
+  onPayCard?: (cardId: number, fromId?: number) => void
 }
 
 export function AccountDetailPage({ renderMovements, onPayCard }: AccountDetailPageProps) {
@@ -29,6 +32,7 @@ export function AccountDetailPage({ renderMovements, onPayCard }: AccountDetailP
   const reconcile = useReconcileAccount()
   const [editing, setEditing] = useState(false)
   const [reconciling, setReconciling] = useState(false)
+  const statements = useCardStatements(account.data ? isCard(account.data) : false)
   const back = { to: '/cuentas', label: 'Cuentas' }
 
   if (account.isPending || account.error || !account.data) {
@@ -60,6 +64,7 @@ export function AccountDetailPage({ renderMovements, onPayCard }: AccountDetailP
       <div className={styles.detailGrid}>
         <AccountSummary
           account={data}
+          statement={statements.data?.cards.find((item) => item.account_id === data.id)}
           onEdit={() => setEditing(true)}
           onToggleArchived={toggleArchived}
           archiving={setArchived.isPending}

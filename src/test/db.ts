@@ -7,6 +7,7 @@ import type {
   ApiKey,
   BudgetLine,
   BudgetSettings,
+  CardStatement,
   CategoryGroup,
   ExchangeRate,
   FundReportItem,
@@ -33,6 +34,8 @@ export interface MockDb {
   budgetPeriods: SavedPeriod[]
   /** Rows of GET /v1/reports/funds (seeded by tests; the API computes them). */
   funds: FundReportItem[]
+  /** Rows of GET /v1/reports/card-statements (seeded; the API computes them). */
+  cardStatements: CardStatement[]
   nextId: number
 }
 
@@ -79,6 +82,24 @@ function freshDb(): MockDb {
     budgetSettings: { start_day: 1, fixed_ramp_days: 10 },
     budgetPeriods: [],
     funds: [],
+    // Visa: 1.610.000 at the 20 nov cut; 240.000 bought after it (the balance is −1.850.000).
+    cardStatements: [
+      {
+        account_id: 4,
+        name: 'Tarjeta Visa',
+        currency: 'COP',
+        statement_day: 20,
+        payment_due_day: 5,
+        balance: '-1850000',
+        statement_on: '2026-11-20',
+        statement_balance: '-1610000',
+        payments_since_statement: '0',
+        amount_due: '1610000',
+        due_on: '2026-12-05',
+        current_cycle: '240000',
+        is_estimate: true,
+      },
+    ],
     nextId: 100,
   }
 }
