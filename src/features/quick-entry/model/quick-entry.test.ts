@@ -72,6 +72,33 @@ describe('quick text', () => {
     expect(accountForWord('tarjeta', accounts)).toBeUndefined()
   })
 
+  it('reads dictated text like the API: filler words, "millón" and nómina', () => {
+    expect(parseQuickText('45 mil almuerzo con la visa.', accounts, tree)).toMatchObject({
+      amount: '45k',
+      accountId: 4,
+      category: { name: 'Restaurantes' },
+      description: 'Almuerzo',
+    })
+    expect(parseQuickText('1 millón', accounts, tree).amount).toBe('1m')
+    expect(parseQuickText('2.500.000 nómina', accounts, tree)).toMatchObject({
+      category: { name: 'Salario', kind: 'income' },
+    })
+  })
+
+  it('uses the account aliases first and keeps their digits out of the amount', () => {
+    const withAliases = accounts.map((account) =>
+      account.id === 1 ? { ...account, aliases: ['bdb', 'debito 1234'] } : account,
+    )
+    expect(parseQuickText('debito 1234 20k mercado', withAliases, tree)).toMatchObject({
+      amount: '20k',
+      accountId: 1,
+      category: { name: 'Mercado' },
+      description: 'Mercado',
+    })
+    expect(parseQuickText('15k bdb', withAliases, tree).accountId).toBe(1)
+    expect(parseQuickText('15k banco a', accounts, tree).accountId).toBe(1)
+  })
+
   it('falls back to the user category names', () => {
     expect(parseQuickText('30k vehículo', accounts, tree).category?.name).toBe('Vehículo')
   })
