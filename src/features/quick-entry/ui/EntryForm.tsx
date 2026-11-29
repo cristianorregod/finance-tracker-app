@@ -66,7 +66,11 @@ export function EntryForm({
   const [draft, setDraft] = useState(initial)
   const [quickText, setQuickText] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const set = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }))
+  // Any edit clears the previous validation message so it never contradicts the live state.
+  const set = (patch: Partial<Draft>) => {
+    setDraft((current) => ({ ...current, ...patch }))
+    setError(null)
+  }
 
   const transfer = draft.kind === 'transfer'
   const currency = draftCurrency(draft, ctx)
@@ -234,10 +238,7 @@ export function EntryForm({
                 frequent={frequent}
                 groups={kindOptions}
                 value={draft.categoryId}
-                onChange={(categoryId) => {
-                  set({ categoryId })
-                  setError(null)
-                }}
+                onChange={(categoryId) => set({ categoryId })}
               />
             )}
             <AccountChips accounts={accounts} value={draft.accountId} onChange={(accountId) => set({ accountId })} />

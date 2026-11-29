@@ -113,6 +113,7 @@ describe('quick entry', () => {
     await user.clear(second)
     await user.type(second, '46k')
     expect(within(sheet).getByText('Todo asignado')).toBeInTheDocument()
+    expect(within(sheet).getByRole('alert')).toBeEmptyDOMElement()
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }))
 
     expect(await screen.findByText('Compra dividida guardada en 2 líneas')).toBeInTheDocument()
