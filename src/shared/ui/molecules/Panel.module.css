@@ -1,0 +1,36 @@
+.panel {
+  background: var(--card);
+  border-radius: var(--radius-panel);
+  padding: 18px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.head a {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.empty {
+  color: var(--mute);
+  padding: 24px 0;
+  text-align: center;
+}
+
+.link {
+  display: block;
+  text-decoration: none;
+}
+
+.link:hover {
+  box-shadow: inset 0 0 0 1px var(--line);
+}

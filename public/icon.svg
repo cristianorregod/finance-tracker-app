@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The Finanzas logo: a metro line where blue meets amber, with an interchange station. -->
+  <rect x="56" y="200" width="400" height="112" rx="56" fill="#0a5cff"/>
+  <path d="M256 200h144a56 56 0 0 1 0 112H256z" fill="#ffb400"/>
+  <circle cx="256" cy="256" r="86" fill="#ffffff" stroke="#111214" stroke-width="50"/>
+</svg>

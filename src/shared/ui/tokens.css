@@ -1,0 +1,67 @@
+/*
+ * Design tokens, ported from the approved prototype.
+ *
+ * VOICE   a personal money tool used every day, calm and exact
+ * IDEA    a metro map: each category group is a coloured line, each movement a station,
+ *         transfers are interchanges
+ * COLOUR  white or night #0e1116, ink black, line colours red blue amber green, black for credits
+ * TYPE    Figtree 800 + Figtree
+ *
+ * Colours use light-dark(): the system theme applies unless <html data-theme="light|dark">
+ * pins one (see src/shared/lib/theme.ts).
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #0e1116);
+  --ink: light-dark(#111214, #f1f2f4);
+  --mute: light-dark(#5b6068, #9aa1ab);
+  --line: light-dark(#e6e7ea, #272c35);
+  --card: light-dark(#f5f6f7, #161a21);
+  --pos: light-dark(#00874c, #34d48b);
+  --neg: light-dark(#d01e17, #ff6b63);
+  --blue: light-dark(#0a5cff, #4c8dff);
+  --red: #e6261f;
+  --amber: #ffb400;
+  --green: #00a05a;
+  --scrim: rgba(10, 12, 16, 0.45);
+
+  /* Metro lines: one colour per category group (and the account palette). */
+  --metro-green: #00a05a;
+  --metro-blue: #0a5cff;
+  --metro-amber: #ffb400;
+  --metro-red: #e6261f;
+  --metro-cyan: #00a3e0;
+  --metro-purple: #8e44ad;
+  --metro-orange: #ff6a13;
+  --metro-magenta: #d6006f;
+  --metro-brown: #9c6b30;
+  --metro-pink: #e86aa6;
+  --metro-ink: var(--ink);
+  --metro-grey: #7b818a;
+  --metro-slate: #4b5563;
+  --metro-silver: #a3a8b0;
+
+  /* Funds (money set aside for a purpose) ride the savings line. */
+  --fund: var(--metro-green);
+
+  --font: 'Figtree Variable', Figtree, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, Menlo, monospace;
+
+  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-panel: 18px;
+  --radius-sheet: 22px;
+
+  --sidebar-width: 240px;
+  --tabs-height: 112px;
+  --breakpoint-desktop: 900px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

@@ -1,0 +1,227 @@
+.wbar {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) 5.5em;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.wbar:first-child {
+  margin-top: 0;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  margin-top: 16px;
+}
+
+.card {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+.card:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cardFigures {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+  margin: 8px 0 12px;
+}
+
+.note {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 24px;
+}
+
+.panelNote {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.archived {
+  margin-top: 16px;
+}
+
+.archived summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 32px;
+}
+
+.big {
+  font-size: clamp(34px, 6.5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detailGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.cardKv {
+  margin-top: 12px;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fundIcon {
+  display: inline-flex;
+  color: var(--fund);
+}
+
+.reconcileField {
+  margin-top: 12px;
+}
+
+.reconcileResult {
+  min-height: 1lh;
+  margin: 4px 0 8px;
+}
+
+.reconcileResult p {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.fundFigures .cardFigures {
+  margin-bottom: 4px;
+}
+
+.warning {
+  color: var(--neg);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 8px;
+}
+
+.payable {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 0;
+  font-size: 14px;
+}
+
+.payable small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.statement {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.statement b {
+  font-variant-numeric: tabular-nums;
+}
+
+.statementCycle {
+  color: var(--mute);
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.linkGroup {
+  border: 0;
+  padding: 0;
+  margin: 14px 0 0;
+  min-width: 0;
+}
+
+.linkGroup h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.linkOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 15px;
+}
+
+.linkOption input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+  margin: 0;
+}
+
+.linkOption small {
+  color: var(--mute);
+  font-size: 13px;
+}

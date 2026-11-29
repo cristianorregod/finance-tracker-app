@@ -1,0 +1,23 @@
+/* A metro station: a ring in the line colour. */
+.station {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 5px solid var(--c);
+  background: var(--bg);
+  justify-self: center;
+  flex: none;
+}
+
+/* Transfers are interchanges: a double ring. */
+.transfer {
+  border: 6px double var(--c);
+}
+
+/* A split purchase belongs to two lines at once. */
+.split {
+  border: 0;
+  background: conic-gradient(var(--c) 0 50%, var(--c2) 0);
+  -webkit-mask: radial-gradient(circle, transparent 5.5px, #000 6px);
+  mask: radial-gradient(circle, transparent 5.5px, #000 6px);
+}

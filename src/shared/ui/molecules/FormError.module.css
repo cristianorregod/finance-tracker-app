@@ -1,0 +1,7 @@
+.error {
+  color: var(--neg);
+  font-weight: 600;
+  min-height: 22px;
+  margin: 10px 0 6px;
+  font-size: 14px;
+}

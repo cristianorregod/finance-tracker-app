@@ -1,0 +1,25 @@
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.amount small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.pos {
+  color: var(--pos);
+}
+
+.neg {
+  color: var(--neg);
+}
+
+.muted {
+  color: var(--mute);
+}
