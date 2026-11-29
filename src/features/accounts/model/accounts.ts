@@ -4,6 +4,7 @@ import { BASE_CURRENCY, type Minor, toMinor } from '@/shared/lib/money'
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   checking: 'Cuenta corriente',
   savings: 'Ahorros',
+  fund: 'Fondo',
   cash: 'Efectivo',
   digital_wallet: 'Billetera digital',
   investment: 'Inversión',
@@ -30,6 +31,9 @@ export function accountColor(account: Pick<Account, 'id' | 'color'>): string {
 
 export const isCard = (account: Pick<Account, 'type'>) => account.type === 'credit_card'
 
+/** Money set aside for a purpose (e.g. a bank pocket for travel or emergencies). */
+export const isFund = (account: Pick<Account, 'type'>) => account.type === 'fund'
+
 export function balanceOf(account: Account): Minor {
   return toMinor(account.balance, account.currency)
 }
@@ -41,16 +45,19 @@ export function baseBalanceOf(account: Account): Minor | null {
 
 export interface AccountGroups {
   local: Account[]
+  funds: Account[]
   foreign: Account[]
   cards: Account[]
 }
 
-/** Accounts as the Cuentas screen shows them: pesos, other currencies, then credit cards. */
+/** Accounts as the Cuentas screen shows them: pesos, funds, other currencies, then credit cards. */
 export function groupAccounts(accounts: Account[]): AccountGroups {
   const sorted = [...accounts].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, 'es'))
+  const plain = (a: Account) => !isCard(a) && !isFund(a)
   return {
-    local: sorted.filter((a) => !isCard(a) && a.currency === BASE_CURRENCY),
-    foreign: sorted.filter((a) => !isCard(a) && a.currency !== BASE_CURRENCY),
+    local: sorted.filter((a) => plain(a) && a.currency === BASE_CURRENCY),
+    funds: sorted.filter(isFund),
+    foreign: sorted.filter((a) => plain(a) && a.currency !== BASE_CURRENCY),
     cards: sorted.filter(isCard),
   }
 }

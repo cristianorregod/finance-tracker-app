@@ -3,6 +3,7 @@ import type { Account, ExchangeRate, NetWorth } from '@/shared/api/types'
 import { formatDay } from '@/shared/lib/dates'
 import { BASE_CURRENCY, formatMoney, toMinor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
+import { Icon } from '@/shared/ui/atoms/Icon'
 import { RowList } from '@/shared/ui/molecules/ListRow'
 import { PageHeader } from '@/shared/ui/molecules/PageHeader'
 import { EmptyState, Panel } from '@/shared/ui/molecules/Panel'
@@ -36,7 +37,7 @@ export function AccountsView({
   onCreate,
   onPayCard,
 }: AccountsViewProps) {
-  const { local, foreign, cards } = groupAccounts(accounts)
+  const { local, funds, foreign, cards } = groupAccounts(accounts)
   const title = netWorth ? `Patrimonio ${formatMoney(toMinor(netWorth.net_worth, BASE_CURRENCY))}` : 'Cuentas'
   const sub = netWorthError
     ? describeError(netWorthError)
@@ -86,6 +87,28 @@ export function AccountsView({
                     <AccountRow key={account.id} account={account} />
                   ))}
                 </RowList>
+              </Panel>
+            ) : null}
+            {funds.length ? (
+              <Panel
+                title={
+                  <h2 className={styles.groupTitle}>
+                    <span className={styles.fundIcon}>
+                      <Icon name="jar" size={20} />
+                    </span>
+                    Fondos
+                  </h2>
+                }
+              >
+                <RowList>
+                  {funds.map((account) => (
+                    <AccountRow key={account.id} account={account} />
+                  ))}
+                </RowList>
+                <p className={styles.panelNote}>
+                  Dinero apartado para un fin. Pagar la tarjeta con un fondo es una transferencia; los rendimientos se
+                  ajustan con “Conciliar saldo”.
+                </p>
               </Panel>
             ) : null}
             {foreign.length ? (

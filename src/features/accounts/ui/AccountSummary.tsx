@@ -16,9 +16,18 @@ interface AccountSummaryProps {
   onToggleArchived: () => void
   archiving: boolean
   onPay?: () => void
+  /** Opens "Conciliar saldo" (absent on archived accounts, which take no new movements). */
+  onReconcile?: () => void
 }
 
-export function AccountSummary({ account, onEdit, onToggleArchived, archiving, onPay }: AccountSummaryProps) {
+export function AccountSummary({
+  account,
+  onEdit,
+  onToggleArchived,
+  archiving,
+  onPay,
+  onReconcile,
+}: AccountSummaryProps) {
   const base = baseBalanceOf(account)
   const card = isCard(account)
   const limit = account.credit_limit ? toMinor(account.credit_limit, account.currency) : null
@@ -59,6 +68,11 @@ export function AccountSummary({ account, onEdit, onToggleArchived, archiving, o
         {onPay && card ? (
           <Button size="sm" variant="primary" onClick={onPay}>
             Pagar tarjeta
+          </Button>
+        ) : null}
+        {onReconcile ? (
+          <Button size="sm" onClick={onReconcile}>
+            Conciliar saldo
           </Button>
         ) : null}
         <Button size="sm" onClick={onEdit}>

@@ -48,7 +48,7 @@ and on pull requests.
 | `/login` | Sign in |
 | `/` | Inicio: this month's spending against the same point last month, pace chart, net worth, spending by group, six-month cash flow, upcoming card payments, latest movements |
 | `/movimientos` | Movements by day, with search and filters in the URL (`q`, `cuenta`, `categoria`, `tipo`, `desde`, `hasta`) and load more |
-| `/cuentas`, `/cuentas/:id` | Net worth, accounts by type, cards with limit and due days; account detail with its movements |
+| `/cuentas`, `/cuentas/:id` | Net worth, accounts by type (funds in their own group), cards with limit and due days; account detail with its movements and "Conciliar saldo" (an adjustment for the difference with the real balance) |
 | `/mas` | Ajustes: categories link, profile, theme, exchange rates, sign out |
 | `/ajustes/categorias` | Category tree management |
 

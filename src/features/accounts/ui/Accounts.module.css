@@ -111,3 +111,29 @@
 .cardKv {
   margin-top: 12px;
 }
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fundIcon {
+  display: inline-flex;
+  color: var(--fund);
+}
+
+.reconcileField {
+  margin-top: 12px;
+}
+
+.reconcileResult {
+  min-height: 1lh;
+  margin: 4px 0 8px;
+}
+
+.reconcileResult p {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 6px;
+}

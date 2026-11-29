@@ -42,6 +42,9 @@
   --metro-slate: #4b5563;
   --metro-silver: #a3a8b0;
 
+  /* Funds (money set aside for a purpose) ride the savings line. */
+  --fund: var(--metro-green);
+
   --font: 'Figtree Variable', Figtree, system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, Menlo, monospace;
 

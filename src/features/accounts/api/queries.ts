@@ -1,8 +1,8 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import { unwrap } from '@/shared/api/errors'
-import { queryKeys } from '@/shared/api/query-keys'
-import type { CreateAccountBody, UpdateAccountBody } from '@/shared/api/types'
+import { invalidateLedger, queryKeys } from '@/shared/api/query-keys'
+import type { AdjustmentBody, CreateAccountBody, UpdateAccountBody } from '@/shared/api/types'
 
 export const accountsQuery = (includeArchived = false) =>
   queryOptions({
@@ -71,5 +71,14 @@ export function useSetAccountArchived(id: number) {
           : api.POST('/v1/accounts/{account_id}/unarchive', { params: { path: { account_id: id } } }),
       ),
     onSuccess: invalidate,
+  })
+}
+
+/** Record the adjustment that brings an account to its real balance ("Conciliar saldo"). */
+export function useReconcileAccount() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: AdjustmentBody) => unwrap(api.POST('/v1/transactions', { body })),
+    onSuccess: () => invalidateLedger(queryClient),
   })
 }

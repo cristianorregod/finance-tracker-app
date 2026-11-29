@@ -76,7 +76,7 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
             data-autofocus
             value={values.name}
             maxLength={MAX_ACCOUNT_NAME}
-            placeholder={card ? 'Tarjeta Visa' : 'Banco A'}
+            placeholder={card ? 'Tarjeta Visa' : values.type === 'fund' ? 'Fondo Viaje' : 'Banco A'}
             autoComplete="off"
             onChange={(event) => set('name', event.target.value)}
             aria-invalid={errors.name ? true : undefined}

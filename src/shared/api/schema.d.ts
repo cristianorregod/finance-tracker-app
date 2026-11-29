@@ -451,7 +451,7 @@ export interface components {
          * AccountType
          * @enum {string}
          */
-        AccountType: "checking" | "savings" | "cash" | "digital_wallet" | "investment" | "credit_card";
+        AccountType: "checking" | "savings" | "cash" | "digital_wallet" | "investment" | "fund" | "credit_card";
         /** AdjustmentRequest */
         AdjustmentRequest: {
             /** Occurred On */

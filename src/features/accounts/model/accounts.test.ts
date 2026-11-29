@@ -19,13 +19,17 @@ const visa = makeAccount({
 })
 
 describe('accounts', () => {
-  it('groups pesos, foreign currency and cards', () => {
+  it('groups pesos, funds, foreign currency and cards', () => {
     const usd = makeAccount({ id: 2, name: 'Billetera USD', currency: 'USD', type: 'investment' })
-    const groups = groupAccounts([visa, usd, makeAccount()])
+    const fund = makeAccount({ id: 3, name: 'Fondo Viaje', type: 'fund', institution: 'Banco A' })
+    const usdFund = makeAccount({ id: 4, name: 'Fondo USD', type: 'fund', currency: 'USD', sort_order: 1 })
+    const groups = groupAccounts([visa, usdFund, usd, fund, makeAccount()])
     expect(groups.local.map((a) => a.name)).toEqual(['Banco A'])
+    expect(groups.funds.map((a) => a.name)).toEqual(['Fondo Viaje', 'Fondo USD'])
     expect(groups.foreign.map((a) => a.name)).toEqual(['Billetera USD'])
     expect(groups.cards.map((a) => a.name)).toEqual(['Tarjeta Visa'])
     expect(accountMeta(usd)).toBe('Inversión · USD')
+    expect(accountMeta(fund)).toBe('Fondo · Banco A')
   })
 })
 
