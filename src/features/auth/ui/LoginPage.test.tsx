@@ -19,7 +19,7 @@ describe('login', () => {
     await user.type(screen.getByLabelText('Contraseña'), 'correct-horse')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
-    expect(await screen.findByRole('heading', { name: 'Hola, Dev' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ritmo del mes' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('refresh-1')
   })
@@ -53,7 +53,7 @@ describe('login', () => {
   it('resumes a stored session on reload', async () => {
     localStorage.setItem(REFRESH_TOKEN_KEY, 'refresh-old')
     renderApp({ route: '/', signedIn: false })
-    expect(await screen.findByRole('heading', { name: 'Hola, Dev' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ritmo del mes' })).toBeInTheDocument()
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('refresh-2')
   })
 

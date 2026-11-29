@@ -1,11 +1,11 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { LoginPage } from '@/features/auth/ui/LoginPage'
 import { RequireAuth } from '@/features/auth/ui/RequireAuth'
+import { DashboardPage } from '@/features/dashboard/ui/DashboardPage'
 import { MorePage } from '@/features/settings/ui/MorePage'
 import { MovementsPage } from '@/features/transactions/ui/MovementsPage'
 import { AccountDetailRoute, AccountsRoute } from './AccountRoutes'
 import { AppLayout } from './AppLayout'
-import { WelcomePage } from './WelcomePage'
 
 export const appRoutes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -17,7 +17,7 @@ export const appRoutes: RouteObject[] = [
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <WelcomePage /> },
+      { index: true, element: <DashboardPage /> },
       { path: 'cuentas', element: <AccountsRoute /> },
       { path: 'movimientos', element: <MovementsPage /> },
       { path: 'cuentas/:id', element: <AccountDetailRoute /> },

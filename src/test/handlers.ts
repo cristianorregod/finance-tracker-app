@@ -225,4 +225,74 @@ export const ledgerHandlers = [
   }),
 ]
 
-export const handlers = [...authHandlers, ...accountHandlers, ...ledgerHandlers]
+function baseAmount(transaction: Transaction): bigint {
+  const value = toMinor(transaction.entries[0]?.amount_base ?? '0', BASE_CURRENCY)
+  return value < 0n ? -value : value
+}
+
+function inRange(transaction: Transaction, from: string | null, to: string | null): boolean {
+  return (!from || transaction.occurred_on >= from) && (!to || transaction.occurred_on <= to)
+}
+
+export const reportHandlers = [
+  http.get(apiUrl('/v1/reports/spending-by-category'), ({ request }) => {
+    const query = new URL(request.url).searchParams
+    const spent = new Map<number, bigint>()
+    for (const t of db.transactions) {
+      if (!inRange(t, query.get('from'), query.get('to')) || t.category_id === null) continue
+      const sign = t.kind === 'expense' ? 1n : t.kind === 'refund' ? -1n : 0n
+      spent.set(t.category_id, (spent.get(t.category_id) ?? 0n) + sign * baseAmount(t))
+    }
+    const groups = db.categories
+      .map((group) => {
+        const children = group.children
+          .filter((child) => (spent.get(child.id) ?? 0n) !== 0n)
+          .map((child) => ({ category_id: child.id, name: child.name, amount: toDecimalString(spent.get(child.id) ?? 0n) }))
+        const total = (spent.get(group.id) ?? 0n) + children.reduce((sum, c) => sum + toMinor(c.amount, BASE_CURRENCY), 0n)
+        return { category_id: group.id, name: group.name, amount: toDecimalString(total), categories: children, total }
+      })
+      .filter((group) => group.total !== 0n)
+      .sort((a, b) => (b.total > a.total ? 1 : -1))
+    const total = groups.reduce((sum, group) => sum + group.total, 0n)
+    return HttpResponse.json({
+      currency: BASE_CURRENCY,
+      total: toDecimalString(total),
+      groups: groups.map(({ total: _total, ...group }) => group),
+    })
+  }),
+  http.get(apiUrl('/v1/reports/cash-flow'), ({ request }) => {
+    const query = new URL(request.url).searchParams
+    const from = query.get('from') ?? '2026-06-01'
+    const to = query.get('to') ?? '2026-11-30'
+    const months: string[] = []
+    for (let [y, m] = [Number(from.slice(0, 4)), Number(from.slice(5, 7))]; `${y}-${String(m).padStart(2, '0')}` <= to.slice(0, 7); m === 12 ? ((y += 1), (m = 1)) : (m += 1)) {
+      months.push(`${y}-${String(m).padStart(2, '0')}`)
+    }
+    const rows = months.map((month) => {
+      let income = 0n
+      let expenses = 0n
+      for (const t of db.transactions) {
+        if (!t.occurred_on.startsWith(month) || !inRange(t, from, to)) continue
+        if (t.kind === 'income') income += baseAmount(t)
+        if (t.kind === 'expense') expenses += baseAmount(t)
+        if (t.kind === 'refund') expenses -= baseAmount(t)
+      }
+      return { month, income, expenses }
+    })
+    const sum = (key: 'income' | 'expenses') => rows.reduce((total, row) => total + row[key], 0n)
+    return HttpResponse.json({
+      currency: BASE_CURRENCY,
+      months: rows.map((row) => ({
+        month: row.month,
+        income: toDecimalString(row.income),
+        expenses: toDecimalString(row.expenses),
+        net: toDecimalString(row.income - row.expenses),
+      })),
+      income: toDecimalString(sum('income')),
+      expenses: toDecimalString(sum('expenses')),
+      net: toDecimalString(sum('income') - sum('expenses')),
+    })
+  }),
+]
+
+export const handlers = [...authHandlers, ...accountHandlers, ...ledgerHandlers, ...reportHandlers]
