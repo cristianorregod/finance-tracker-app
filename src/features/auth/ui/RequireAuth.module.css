@@ -1,0 +1,14 @@
+.splash {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.message {
+  color: var(--mute);
+  max-width: 32ch;
+}

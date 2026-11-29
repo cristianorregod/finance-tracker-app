@@ -35,6 +35,7 @@ Run the API locally first (see its README). In development the API allows
 | `pnpm lint` | ESLint (typescript-eslint, react-hooks) |
 | `pnpm typecheck` | `tsc --noEmit` for the app and the Vite config |
 | `pnpm test` | Vitest in watch mode (`pnpm test --run` for a single run) |
+| `pnpm gen:api` | Regenerate `src/shared/api/schema.d.ts` from the API (see below) |
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every push to `main`
 and on pull requests.
@@ -70,6 +71,25 @@ Rules that keep it predictable:
   plain props to presentational components.
 - **Features do not reach into each other's internals.** Shared building blocks live in
   `src/shared`.
+
+## API client
+
+`src/shared/api` holds a typed [`openapi-fetch`](https://openapi-ts.dev/openapi-fetch/) client.
+Its types (`schema.d.ts`) are generated from the API's OpenAPI document and committed:
+
+```bash
+pnpm gen:api                         # expects the API checkout at ../finance-tracker-api
+API_DIR=/path/to/api pnpm gen:api    # or point to it explicitly
+```
+
+The script imports the FastAPI app with `uv` and passes every required setting explicitly
+(a throwaway JWT secret, an in-memory database), so it needs no running server and never reads
+the API's `.env`.
+
+Authentication: the access token lives only in memory and the refresh token in
+`localStorage`. A middleware adds the bearer header; on a 401 it refreshes once (shared by
+concurrent requests, serialized across tabs with the Web Locks API) and replays the request.
+If the refresh is rejected, the session ends and the app returns to `/login`.
 
 ## Money and dates
 

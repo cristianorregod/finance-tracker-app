@@ -1,0 +1,34 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+/* A metro line with an interchange station: blue meets amber. */
+.logo {
+  width: 30px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue) 50%, var(--amber) 50%);
+  position: relative;
+  flex: none;
+}
+
+.logo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 4px solid var(--ink);
+  box-sizing: border-box;
+}

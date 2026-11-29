@@ -1,7 +1,13 @@
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import { AppProviders } from './AppProviders'
+import { appRoutes } from './routes'
+
+const router = createBrowserRouter(appRoutes)
+
 export function App() {
   return (
-    <main style={{ padding: 24 }}>
-      <h1>Finanzas</h1>
-    </main>
+    <AppProviders>
+      <RouterProvider router={router} />
+    </AppProviders>
   )
 }
