@@ -55,9 +55,6 @@ button.title:hover {
 .meta {
   font-size: 13px;
   color: var(--mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .match {
