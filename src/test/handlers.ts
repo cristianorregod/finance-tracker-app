@@ -3,6 +3,7 @@ import type {
   Account,
   BudgetLine,
   BudgetLineBody,
+  BudgetSettings,
   CategorizedTransactionBody,
   CreateApiKeyBody,
   CreateAccountBody,
@@ -402,6 +403,14 @@ const notPeriodStart = (startsOn: string) =>
   invalid(`${startsOn} is not the start of a budget period; the period containing it starts on ${periodOn(startsOn).starts_on}`)
 
 export const budgetHandlers = [
+  http.get(apiUrl('/v1/budget-settings'), () => HttpResponse.json(db.budgetSettings)),
+  http.put(apiUrl('/v1/budget-settings'), async ({ request }) => {
+    const body = (await request.json()) as BudgetSettings
+    if (body.start_day < 1 || body.start_day > 28) return invalid('start_day must be between 1 and 28')
+    if (body.fixed_ramp_days < 1 || body.fixed_ramp_days > 15) return invalid('fixed_ramp_days must be between 1 and 15')
+    db.budgetSettings = { start_day: body.start_day, fixed_ramp_days: body.fixed_ramp_days }
+    return HttpResponse.json(db.budgetSettings)
+  }),
   http.put(apiUrl('/v1/budgets/:startsOn/lines'), async ({ params, request }) => {
     const startsOn = String(params.startsOn)
     const period = periodStarting(startsOn)

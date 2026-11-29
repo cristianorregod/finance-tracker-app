@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { UnbudgetedCategory } from '@/shared/api/types'
 import { BASE_CURRENCY, formatMoney, toMinor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
@@ -52,6 +53,9 @@ export function UnbudgetedPanel({ total, categories, groupNameOf, onCreate, busy
         <p className={styles.note}>
           Todo gasto cuenta: lo que no tiene línea aparece aquí y suma al total del periodo. Pasarte nunca bloquea un
           registro, solo se marca en rojo. La marca negra es el ritmo planeado para hoy.
+        </p>
+        <p className={styles.note}>
+          El día de inicio del periodo y los días de gastos fijos se cambian en <Link to="/ajustes">Ajustes</Link>.
         </p>
       </Panel>
     </aside>

@@ -206,3 +206,18 @@ describe('budgets', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 })
+
+describe('budget settings', () => {
+  it('changes the start day from Ajustes', async () => {
+    const { user } = renderApp({ route: '/ajustes' })
+    const panel = (await screen.findByRole('heading', { name: 'Presupuesto' })).closest('section')!
+    const startDay = await within(panel).findByLabelText('Día de inicio')
+    expect(within(panel).getByText(/Cada periodo es un mes calendario/)).toBeInTheDocument()
+    await user.clear(startDay)
+    await user.type(startDay, '25')
+    expect(within(panel).getByText(/Cada periodo va del 25 al 24 del mes siguiente/)).toBeInTheDocument()
+    await user.click(within(panel).getByRole('button', { name: 'Guardar' }))
+    expect(await screen.findByText('Ajustes del presupuesto guardados')).toBeInTheDocument()
+    expect(db.budgetSettings).toEqual({ start_day: 25, fixed_ramp_days: 10 })
+  })
+})

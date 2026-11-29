@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { api } from '@/shared/api/client'
 import { unwrap } from '@/shared/api/errors'
 import { invalidatePlanning, queryKeys } from '@/shared/api/query-keys'
-import type { BudgetLineBody, PutBudgetLineBody } from '@/shared/api/types'
+import type { BudgetLineBody, BudgetSettings, PutBudgetLineBody } from '@/shared/api/types'
 
 /** The budget of the period containing `on` (today when absent), as of that day. */
 export const budgetStatusQuery = (on?: string) =>
@@ -11,8 +11,17 @@ export const budgetStatusQuery = (on?: string) =>
     queryFn: () => unwrap(api.GET('/v1/reports/budget-status', { params: { query: on ? { on } : {} } })),
   })
 
+export const budgetSettingsQuery = queryOptions({
+  queryKey: queryKeys.budgetSettings,
+  queryFn: () => unwrap(api.GET('/v1/budget-settings')),
+})
+
 export function useBudgetStatus(on?: string) {
   return useQuery(budgetStatusQuery(on))
+}
+
+export function useBudgetSettings() {
+  return useQuery(budgetSettingsQuery)
 }
 
 /** "Guardar montos": replace every line of a period (saving it when it was inherited). */
@@ -49,6 +58,14 @@ export function useDeleteBudgetLine() {
           params: { path: { starts_on: startsOn, category_id: categoryId } },
         }),
       ),
+    onSuccess: () => invalidatePlanning(queryClient),
+  })
+}
+
+export function useUpdateBudgetSettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: BudgetSettings) => unwrap(api.PUT('/v1/budget-settings', { body })),
     onSuccess: () => invalidatePlanning(queryClient),
   })
 }

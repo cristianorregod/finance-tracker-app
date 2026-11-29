@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useLogout, useMe } from '@/features/auth/api/queries'
 import { useExchangeRates } from '@/features/accounts/api/exchange-rates'
+import { BudgetSettingsPanel } from '@/features/budgets/ui/BudgetSettingsPanel'
 import { Button } from '@/shared/ui/atoms/Button'
 import { Icon } from '@/shared/ui/atoms/Icon'
 import { KeyValue } from '@/shared/ui/molecules/KeyValue'
@@ -12,7 +13,7 @@ import styles from './Settings.module.css'
 
 const ROLE_LABELS: Record<string, string> = { ADMIN: 'Administrador', USER: 'Usuario' }
 
-/** Ajustes: categories, API keys, the Shortcuts guide, exchange rates, profile, theme and sign out. */
+/** Ajustes: budget settings, categories, API keys, the Shortcuts guide, exchange rates, profile, theme and sign out. */
 export function SettingsPage() {
   const me = useMe()
   const logout = useLogout()
@@ -61,6 +62,7 @@ export function SettingsPage() {
         </nav>
       </Panel>
       <div className={styles.grid}>
+        <BudgetSettingsPanel />
         <Panel title="Perfil">
           {user ? (
             <>

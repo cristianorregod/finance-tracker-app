@@ -55,6 +55,8 @@ const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   [/is not the start of a budget period/i, 'Esa fecha no es el inicio de un periodo de presupuesto.'],
   [/budget lines need an expense category/i, 'Los presupuestos solo aplican a categorías de gasto.'],
   [/budget period was just saved/i, 'El periodo se acaba de guardar. Inténtalo de nuevo.'],
+  [/start_day must be between/i, 'El día de inicio va del 1 al 28.'],
+  [/fixed_ramp_days must be between/i, 'Los días de gastos fijos van del 1 al 15.'],
   // Planning, shared
   [/category .* is archived/i, 'Esa categoría está archivada.'],
   [/account .* is archived/i, 'Esa cuenta está archivada.'],
