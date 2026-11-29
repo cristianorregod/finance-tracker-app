@@ -1,0 +1,89 @@
+.quick {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.quick > input {
+  flex: 1;
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  justify-content: center;
+  margin: 18px 0 2px;
+}
+
+.currency {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+.amount input {
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  background: none;
+  outline: 0;
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount input:focus {
+  border-color: var(--blue);
+}
+
+.preview {
+  text-align: center;
+  color: var(--mute);
+  font-size: 14px;
+  min-height: 21px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.splitLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 44px;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.splitFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.assigned {
+  color: var(--pos);
+}
+
+.loading {
+  color: var(--mute);
+  padding: 24px 0;
+  text-align: center;
+}

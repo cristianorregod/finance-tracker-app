@@ -111,8 +111,8 @@ describe('movements list', () => {
     expect(within(sheet).getByRole('button', { name: 'Eliminar compra' })).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(router.state.location.search).toBe('')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(router.state.location.search).toBe(''))
   })
 
   it('shows the implied rate of a cross-currency transfer', async () => {
@@ -121,7 +121,7 @@ describe('movements list', () => {
     expect(await within(sheet).findByText('Tasa implícita: $ 4.050 por dólar.')).toBeInTheDocument()
     expect(within(sheet).getByText('+US$ 500,00')).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Cerrar' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('deletes only after the undo toast expires, and undo cancels it', async () => {
