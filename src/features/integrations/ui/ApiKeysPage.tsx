@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { describeError } from '@/shared/api/errors'
 import type { ApiKey } from '@/shared/api/types'
 import { Button } from '@/shared/ui/atoms/Button'
@@ -45,7 +46,7 @@ export function ApiKeysPage() {
       </Panel>
       <p className={styles.note}>
         Cada clave solo puede hacer lo que permiten sus permisos. Si se pierde el teléfono o la clave queda expuesta,
-        revócala y crea otra.
+        revócala y crea otra. Mira cómo usarla en <Link to="/ajustes/atajos">Atajos de iPhone</Link>.
       </p>
       {creating ? <CreateApiKeySheet onClose={() => setCreating(false)} /> : null}
       {revoking ? <RevokeApiKeySheet apiKey={revoking} onClose={() => setRevoking(null)} /> : null}

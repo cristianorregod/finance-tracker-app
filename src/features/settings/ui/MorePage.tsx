@@ -12,7 +12,7 @@ import styles from './MorePage.module.css'
 
 const ROLE_LABELS: Record<string, string> = { ADMIN: 'Administrador', USER: 'Usuario' }
 
-/** Más / Ajustes: categories, API keys, exchange rates, profile, theme and sign out. */
+/** Más / Ajustes: categories, API keys, the Shortcuts guide, exchange rates, profile, theme and sign out. */
 export function MorePage() {
   const me = useMe()
   const logout = useLogout()
@@ -44,6 +44,16 @@ export function MorePage() {
             <span className={styles.text}>
               <strong>API keys</strong>
               <span>Claves para registrar gastos desde Atajos de iPhone</span>
+            </span>
+            <Icon name="chev" size={18} />
+          </Link>
+          <Link to="/ajustes/atajos">
+            <span className={styles.icon}>
+              <Icon name="phone" />
+            </span>
+            <span className={styles.text}>
+              <strong>Atajos de iPhone</strong>
+              <span>«Oye Siri, gasto» y compras con Apple Pay</span>
             </span>
             <Icon name="chev" size={18} />
           </Link>

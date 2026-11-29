@@ -49,8 +49,10 @@ and on pull requests.
 | `/` | Inicio: this month's spending against the same point last month, pace chart, net worth, spending by group, six-month cash flow, upcoming card payments, latest movements |
 | `/movimientos` | Movements by day, with search and filters in the URL (`q`, `cuenta`, `categoria`, `tipo`, `desde`, `hasta`) and load more |
 | `/cuentas`, `/cuentas/:id` | Net worth, accounts by type (funds in their own group), cards with limit and due days; account detail with its movements and "Conciliar saldo" (an adjustment for the difference with the real balance) |
-| `/mas` | Ajustes: categories link, profile, theme, exchange rates, sign out |
+| `/mas` | Ajustes: links to categories, API keys and the Shortcuts guide; profile, theme, exchange rates, sign out |
 | `/ajustes/categorias` | Category tree management |
+| `/ajustes/api-keys` | API keys: list (prefix, scopes, last use, expiry), create (the key is shown once) and revoke |
+| `/ajustes/atajos` | iPhone Shortcuts guide: "Oye Siri, gasto" and the Apple Pay (Wallet) automation, with copyable values |
 
 Sheets live in search params so they work on any route and close with the back button:
 `?tx=<id>` (movement detail), `?nuevo=gasto|ingreso|transferencia|devolucion` (capture),
@@ -80,6 +82,7 @@ src/
     quick-entry/  Capture sheet: quick text, split purchases, transfers, edits
     accounts/     Accounts, cards, net worth, exchange rates
     categories/   Category tree, colours and management
+    integrations/ API keys and the iPhone Shortcuts guide
     settings/     Ajustes
   shared/
     api/          Typed API client, session, query keys
@@ -117,6 +120,12 @@ Authentication: the access token lives only in memory and the refresh token in
 `localStorage`. A middleware adds the bearer header; on a 401 it refreshes once (shared by
 concurrent requests, serialized across tabs with the Web Locks API) and replays the request.
 If the refresh is rejected, the session ends and the app returns to `/login`.
+
+Quick text in the capture sheet ("45k almuerzo visa") is parsed locally by a copy of the API's
+quick-entry rules (`src/features/quick-entry/model/quick-text.ts`), so it fills the form
+instantly and offline. The API's parser (`POST /v1/quick-entries`, used by the iPhone
+Shortcuts) is the source of truth; `POST /v1/quick-entries/preview` is available if the app
+switches to it later.
 
 ## Money and dates
 
