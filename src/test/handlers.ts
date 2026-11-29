@@ -14,6 +14,7 @@ import type {
   UpdateTransactionBody,
 } from '@/shared/api/types'
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
+import { normalizeText } from '@/shared/lib/text'
 import { apiUrl } from './api'
 import { db, nextId } from './db'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
@@ -43,6 +44,11 @@ export const authHandlers = [
   http.get(apiUrl('/v1/me'), ({ request }) =>
     request.headers.get('Authorization')?.startsWith('Bearer ') ? HttpResponse.json(sampleUser) : unauthorized(),
   ),
+]
+
+/** The API stores aliases as lowercase words without accents or punctuation. */
+const normalizeAliases = (aliases: string[] | null | undefined) => [
+  ...new Set((aliases ?? []).map((alias) => normalizeText(alias).replace(/[^0-9a-z]+/g, ' ').trim()).filter(Boolean)),
 ]
 
 function findAccount(id: unknown): Account | undefined {
@@ -102,6 +108,7 @@ export const accountHandlers = [
       credit_limit: body.credit_limit ?? null,
       statement_day: body.statement_day ?? null,
       payment_due_day: body.payment_due_day ?? null,
+      aliases: normalizeAliases(body.aliases),
       balance,
       balance_base: body.currency === BASE_CURRENCY ? balance : null,
     })
@@ -115,6 +122,7 @@ export const accountHandlers = [
     for (const [key, value] of Object.entries(body)) {
       if (value !== undefined) Object.assign(account, { [key]: value })
     }
+    if (body.aliases) account.aliases = normalizeAliases(body.aliases)
     return HttpResponse.json(account)
   }),
   http.post(apiUrl('/v1/accounts/:id/:action'), ({ params }) => {

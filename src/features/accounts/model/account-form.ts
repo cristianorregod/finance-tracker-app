@@ -1,5 +1,6 @@
 import type { Account, AccountType, CreateAccountBody, UpdateAccountBody } from '@/shared/api/types'
 import { formatAmountInput, parseAmount, toDecimalString, toMinor } from '@/shared/lib/money'
+import { normalizeText } from '@/shared/lib/text'
 
 export interface AccountFormValues {
   name: string
@@ -13,12 +14,30 @@ export interface AccountFormValues {
   paymentDueDay: string
   /** Create only. For cards it is the current debt, typed as a positive amount. */
   openingBalance: string
+  /** Comma-separated words that identify the account in quick entries ("visa, bdb, 1234"). */
+  aliases: string
 }
 
 export type AccountFormErrors = Partial<Record<keyof AccountFormValues, string>>
 
 export const MAX_ACCOUNT_NAME = 60
 export const MAX_INSTITUTION = 80
+export const MAX_ALIASES = 10
+export const MAX_ALIAS_LENGTH = 40
+/** A shorter all-digit alias would be read as an amount; the API rejects it too. */
+const MIN_NUMERIC_ALIAS = 4
+
+/**
+ * The aliases typed in the form, in the API's stored form: lowercase words without accents
+ * or punctuation, without duplicates ("Débito-1234" → "debito 1234").
+ */
+export function parseAliases(text: string): string[] {
+  const aliases = text
+    .split(',')
+    .map((alias) => normalizeText(alias).replace(/[^0-9a-z]+/g, ' ').trim())
+    .filter(Boolean)
+  return [...new Set(aliases)]
+}
 
 export function emptyAccountForm(color: string): AccountFormValues {
   return {
@@ -32,6 +51,7 @@ export function emptyAccountForm(color: string): AccountFormValues {
     statementDay: '',
     paymentDueDay: '',
     openingBalance: '',
+    aliases: '',
   }
 }
 
@@ -49,6 +69,7 @@ export function accountFormFrom(account: Account, fallbackColor: string): Accoun
     statementDay: account.statement_day ? String(account.statement_day) : '',
     paymentDueDay: account.payment_due_day ? String(account.payment_due_day) : '',
     openingBalance: '',
+    aliases: account.aliases.join(', '),
   }
 }
 
@@ -73,6 +94,13 @@ export function validateAccountForm(values: AccountFormValues, creating: boolean
     }
     if (Number.isNaN(parseDay(values.statementDay))) errors.statementDay = 'Un día entre 1 y 31.'
     if (Number.isNaN(parseDay(values.paymentDueDay))) errors.paymentDueDay = 'Un día entre 1 y 31.'
+  }
+  const aliases = parseAliases(values.aliases)
+  if (aliases.length > MAX_ALIASES) errors.aliases = `Máximo ${MAX_ALIASES} alias.`
+  else if (aliases.some((alias) => alias.length > MAX_ALIAS_LENGTH)) {
+    errors.aliases = `Cada alias puede tener máximo ${MAX_ALIAS_LENGTH} caracteres.`
+  } else if (aliases.some((alias) => /^\d+$/.test(alias) && alias.length < MIN_NUMERIC_ALIAS)) {
+    errors.aliases = `Un alias de solo números necesita al menos ${MIN_NUMERIC_ALIAS} dígitos.`
   }
   if (creating && values.openingBalance.trim()) {
     const opening = parseAmount(values.openingBalance, values.currency)
@@ -105,6 +133,7 @@ export function toCreateAccountBody(values: AccountFormValues): CreateAccountBod
     color: values.color,
     include_in_net_worth: values.includeInNetWorth,
     ...(values.type === 'credit_card' ? card : {}),
+    aliases: parseAliases(values.aliases),
     opening_balance: signed === null ? null : toDecimalString(signed, values.currency),
   }
 }
@@ -118,5 +147,6 @@ export function toUpdateAccountBody(values: AccountFormValues): UpdateAccountBod
     color: values.color,
     include_in_net_worth: values.includeInNetWorth,
     ...cardFields(values),
+    aliases: parseAliases(values.aliases),
   }
 }

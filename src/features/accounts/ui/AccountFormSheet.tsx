@@ -159,6 +159,20 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
             />
           </Field>
         ) : null}
+        <Field
+          label="Alias"
+          hint="Separados por coma. Sirven para reconocer la cuenta al dictar un gasto o en Apple Pay: visa, bdb, 1234."
+          error={errors.aliases}
+        >
+          <Input
+            value={values.aliases}
+            placeholder="Opcional"
+            autoComplete="off"
+            autoCapitalize="none"
+            onChange={(event) => set('aliases', event.target.value)}
+            aria-invalid={errors.aliases ? true : undefined}
+          />
+        </Field>
         <FieldGroup label="Color">
           <ColorPicker
             label="Color"

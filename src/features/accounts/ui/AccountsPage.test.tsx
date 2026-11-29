@@ -58,6 +58,7 @@ describe('accounts', () => {
     await user.type(within(dialog).getByLabelText('Día de corte'), '25')
     await user.type(within(dialog).getByLabelText('Día de pago'), '10')
     await user.type(within(dialog).getByLabelText(/Deuda actual/), '420k')
+    await user.type(within(dialog).getByLabelText('Alias'), 'Master, mc')
     await user.click(within(dialog).getByRole('button', { name: 'Crear cuenta' }))
 
     await screen.findByRole('heading', { name: /^Patrimonio/ })
@@ -69,6 +70,7 @@ describe('accounts', () => {
       credit_limit: '4000000',
       statement_day: 25,
       payment_due_day: 10,
+      aliases: ['master', 'mc'],
       opening_balance: '-420000',
     })
   })
@@ -98,11 +100,19 @@ describe('accounts', () => {
     expect(screen.getByText('Día de corte').nextSibling).toHaveTextContent('20')
 
     await user.click(screen.getByRole('button', { name: 'Editar' }))
-    const name = within(screen.getByRole('dialog', { name: 'Editar cuenta' })).getByLabelText('Nombre')
+    const editing = screen.getByRole('dialog', { name: 'Editar cuenta' })
+    const name = within(editing).getByLabelText('Nombre')
     await user.clear(name)
     await user.type(name, 'Visa Oro')
+    await user.type(within(editing).getByLabelText('Alias'), 'Visa, Débito 1234')
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     expect(await screen.findByRole('heading', { name: 'Visa Oro' })).toBeInTheDocument()
+    expect(db.accounts[3]?.aliases).toEqual(['visa', 'debito 1234'])
+    await user.click(screen.getByRole('button', { name: 'Editar' }))
+    expect(within(screen.getByRole('dialog', { name: 'Editar cuenta' })).getByLabelText('Alias')).toHaveValue(
+      'visa, debito 1234',
+    )
+    await user.keyboard('{Escape}')
 
     await user.click(screen.getByRole('button', { name: 'Archivar' }))
     expect(await screen.findByText('Cuenta archivada')).toBeInTheDocument()

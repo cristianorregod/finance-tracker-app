@@ -107,8 +107,23 @@ describe('account form', () => {
       credit_limit: '8000000',
       statement_day: 20,
       payment_due_day: 5,
+      aliases: [],
       opening_balance: '-1850000',
     })
+  })
+
+  it('normalizes and validates aliases', () => {
+    const values = { ...emptyAccountForm('#000'), name: 'Tarjeta Visa', aliases: ' VISA, Débito-1234 ,, visa ' }
+    expect(validateAccountForm(values, true)).toEqual({})
+    expect(toCreateAccountBody(values).aliases).toEqual(['visa', 'debito 1234'])
+    expect(toUpdateAccountBody(values).aliases).toEqual(['visa', 'debito 1234'])
+    expect(validateAccountForm({ ...values, aliases: '123' }, true)).toEqual({
+      aliases: 'Un alias de solo números necesita al menos 4 dígitos.',
+    })
+    expect(validateAccountForm({ ...values, aliases: 'x'.repeat(41) }, true).aliases).toBe(
+      'Cada alias puede tener máximo 40 caracteres.',
+    )
+    expect(accountFormFrom({ ...visa, aliases: ['visa', 'bdb'] }, '#000').aliases).toBe('visa, bdb')
   })
 
   it('validates required fields and card days', () => {

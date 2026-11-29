@@ -36,6 +36,7 @@ export async function unwrap<T>(call: Promise<FetchResult<T>>): Promise<T> {
 const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   [/invalid (email|credentials)|incorrect email or password/i, 'Correo o contraseña incorrectos.'],
   [/account with this name already exists/i, 'Ya existe una cuenta con ese nombre.'],
+  [/alias .* is already used by account/i, 'Uno de esos alias ya lo usa otra cuenta.'],
   [/already exists/i, 'Ya existe uno con ese nombre.'],
   [/is archived and accepts no new movements/i, 'Está archivada y no acepta movimientos nuevos.'],
   [/currency of an account with movements/i, 'No se puede cambiar la moneda de una cuenta con movimientos.'],
