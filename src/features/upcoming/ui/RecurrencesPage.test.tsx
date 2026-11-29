@@ -1,10 +1,32 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { CreateRecurrenceBody } from '@/shared/api/types'
+import type { CreateRecurrenceBody, Recurrence } from '@/shared/api/types'
+import { dismissToast } from '@/shared/ui/molecules/toast-store'
 import { db } from '@/test/db'
 import { seedLoanRecipe } from '@/test/recipes'
 import { renderApp } from '@/test/render'
 import { server } from '@/test/server'
+
+const rent: Recurrence = {
+  id: 91,
+  name: 'Arriendo',
+  kind: 'expense',
+  amount: '2000000',
+  currency: 'COP',
+  is_estimate: false,
+  account_id: 1,
+  to_account_id: null,
+  category_id: 21,
+  description: null,
+  payee: null,
+  frequency: 'monthly',
+  anchor_on: '2026-12-01',
+  ends_on: null,
+  days_of_month: [1],
+  loan_id: null,
+  is_active: true,
+  next_due_on: '2026-12-01',
+}
 
 describe('recurrence templates', () => {
   it('lists the templates with their schedule (a loan added to upcoming payments)', async () => {
@@ -71,6 +93,37 @@ describe('recurrence templates', () => {
       days_of_month: [15, 31],
     })
     expect(await screen.findByText('Quincenal · días 15 y último · Banco A · Próximo: 15 dic')).toBeInTheDocument()
+  })
+
+  it('pauses a template', async () => {
+    db.recurrences = [{ ...rent }]
+    const { user } = renderApp({ route: '/recurrentes' })
+    await user.click(await screen.findByRole('button', { name: /Arriendo/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Editar plantilla' })
+    expect(within(sheet).getByLabelText('Día del mes', { exact: false })).toHaveValue('1')
+    await user.click(within(sheet).getByRole('checkbox', { name: /Activa/ }))
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar cambios' }))
+    expect(await screen.findByText('Plantilla actualizada')).toBeInTheDocument()
+    expect(db.recurrences[0]?.is_active).toBe(false)
+    expect(await screen.findByText('Mensual · día 1 · Banco A · Pausada')).toBeInTheDocument()
+  })
+
+  it('deletes a template after the undo toast, and can undo it', async () => {
+    db.recurrences = [{ ...rent }]
+    const { user } = renderApp({ route: '/recurrentes' })
+    await user.click(await screen.findByRole('button', { name: /Arriendo/ }))
+    await user.click(screen.getByRole('button', { name: 'Eliminar plantilla' }))
+    expect(screen.getByText('Plantilla “Arriendo” eliminada')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Arriendo/ })).not.toBeInTheDocument())
+    await user.click(screen.getByRole('button', { name: 'Deshacer' }))
+    expect(await screen.findByRole('button', { name: /Arriendo/ })).toBeInTheDocument()
+    expect(db.recurrences).toHaveLength(1)
+
+    await user.click(screen.getByRole('button', { name: /Arriendo/ }))
+    await user.click(screen.getByRole('button', { name: 'Eliminar plantilla' }))
+    act(() => dismissToast())
+    await waitFor(() => expect(db.recurrences).toHaveLength(0))
+    expect(await screen.findByText(/Aún no tienes plantillas/)).toBeInTheDocument()
   })
 
   it('is reachable from Próximos pagos', async () => {

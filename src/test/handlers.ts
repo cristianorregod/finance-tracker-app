@@ -22,6 +22,7 @@ import type {
   UpdateCategoryBody,
   UpdateGoalBody,
   UpdateLoanBody,
+  UpdateRecurrenceBody,
   UpdateTransactionBody,
 } from '@/shared/api/types'
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
@@ -811,6 +812,22 @@ export const recurrenceHandlers = [
     if (problem) return problem
     db.recurrences.push(recurrence)
     return HttpResponse.json(recurrence, { status: 201 })
+  }),
+  http.patch(apiUrl('/v1/recurrences/:id'), async ({ params, request }) => {
+    const recurrence = db.recurrences.find((item) => item.id === Number(params.id))
+    if (!recurrence) return notFound('Recurrence not found')
+    const body = (await request.json()) as UpdateRecurrenceBody
+    const next = { ...recurrence }
+    for (const [key, value] of Object.entries(body)) if (value !== undefined) Object.assign(next, { [key]: value })
+    const problem = recurrenceProblem(next)
+    if (problem) return problem
+    Object.assign(recurrence, next)
+    return HttpResponse.json(recurrence)
+  }),
+  http.delete(apiUrl('/v1/recurrences/:id'), ({ params }) => {
+    if (!db.recurrences.some((item) => item.id === Number(params.id))) return notFound('Recurrence not found')
+    db.recurrences = db.recurrences.filter((item) => item.id !== Number(params.id))
+    return new HttpResponse(null, { status: 204 })
   }),
 ]
 

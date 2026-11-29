@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { describeError } from '@/shared/api/errors'
 import { useSheetParams } from '@/shared/hooks/useSheetParams'
 import { todayISO } from '@/shared/lib/dates'
@@ -10,18 +11,21 @@ import { showToast } from '@/shared/ui/molecules/toast-store'
 import { useAccounts } from '@/features/accounts/api/queries'
 import { useCategories } from '@/features/categories/api/queries'
 import { buildCategoryIndex } from '@/features/categories/model/categories'
-import { useCreateRecurrence, useRecurrences } from '../api/recurrences'
-import { recurrenceRow, templateAccounts, toCreateRecurrenceBody } from '../model/recurrences'
+import { useCreateRecurrence, useDeleteRecurrence, useRecurrences, useUpdateRecurrence } from '../api/recurrences'
+import { recurrenceRow, templateAccounts, toCreateRecurrenceBody, toUpdateRecurrenceBody } from '../model/recurrences'
 import { RecurrenceSheet } from './RecurrenceSheet'
 import styles from './Upcoming.module.css'
 
-/** Pagos recurrentes: the templates behind Próximos pagos. */
+/** Pagos recurrentes: the templates behind Próximos pagos (create, edit, pause, delete). */
 export function RecurrencesPage() {
   const recurrences = useRecurrences()
   const accounts = useAccounts(true)
   const categories = useCategories()
   const create = useCreateRecurrence()
+  const update = useUpdateRecurrence()
+  const remove = useDeleteRecurrence()
   const { params, openSheet, closeSheet } = useSheetParams()
+  const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set())
   const index = buildCategoryIndex(categories.data ?? [])
   const accountName = (id: number) => accounts.data?.find((account) => account.id === id)?.name
   const add = (
@@ -49,9 +53,31 @@ export function RecurrencesPage() {
     )
   }
 
-  const visible = recurrences.data
+  const visible = recurrences.data.filter((recurrence) => !hidden.has(recurrence.id))
   const sheet = params.get('plantilla')
+  const editing = sheet && sheet !== 'nueva' ? visible.find((recurrence) => recurrence.id === Number(sheet)) : undefined
   const ready = accounts.data && categories.data
+
+  /** Hide the template now and delete it when the undo toast expires (movements stay). */
+  const deleteLater = (id: number, name: string) => {
+    setHidden((current) => new Set([...current, id]))
+    closeSheet()
+    const restore = () =>
+      setHidden((current) => {
+        const next = new Set(current)
+        next.delete(id)
+        return next
+      })
+    showToast({
+      message: `Plantilla “${name}” eliminada`,
+      action: { label: 'Deshacer', onAction: restore },
+      onExpire: () =>
+        remove.mutate(id, {
+          onSettled: restore,
+          onError: (error) => showToast({ message: `No se pudo eliminar: ${describeError(error)}` }),
+        }),
+    })
+  }
 
   return (
     <>
@@ -71,6 +97,7 @@ export function RecurrencesPage() {
                   title={row.title}
                   meta={row.meta}
                   trailing={<span className={row.income ? `${styles.amount} pos` : styles.amount}>{row.amount}</span>}
+                  onClick={() => openSheet({ plantilla: String(recurrence.id) })}
                 />
               )
             })}
@@ -78,7 +105,7 @@ export function RecurrencesPage() {
         )}
       </Panel>
       <p className={styles.note}>
-        Las plantillas no escriben en el libro: cada pago aparece en Próximos pagos y solo al confirmarlo se registra.
+        Borrar una plantilla no borra los movimientos que ya registró. Para pausarla sin borrarla, desactívala.
       </p>
       {sheet === 'nueva' && ready ? (
         <RecurrenceSheet
@@ -90,6 +117,22 @@ export function RecurrencesPage() {
               .mutateAsync(toCreateRecurrenceBody(values, currency))
               .then((created) => showToast({ message: `Plantilla “${created.name}” creada` }))
           }
+          onClose={closeSheet}
+        />
+      ) : null}
+      {editing && ready ? (
+        <RecurrenceSheet
+          key={editing.id}
+          recurrence={editing}
+          accounts={templateAccounts(accounts.data ?? [], [editing.account_id, editing.to_account_id ?? 0])}
+          groups={categories.data ?? []}
+          today={todayISO()}
+          onSubmit={(values, currency) =>
+            update
+              .mutateAsync({ id: editing.id, body: toUpdateRecurrenceBody(values, currency) })
+              .then(() => showToast({ message: 'Plantilla actualizada' }))
+          }
+          onDelete={() => deleteLater(editing.id, editing.name)}
           onClose={closeSheet}
         />
       ) : null}
