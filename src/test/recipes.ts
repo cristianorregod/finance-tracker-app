@@ -104,3 +104,19 @@ export function seedFundRecipe(): void {
     },
   ]
 }
+
+/** The savings account of recetario 4.4. */
+export const SAVINGS_ID = 7
+
+/** 4.4 — "Ahorro hijo" with 3.500.000 on 29 nov 2026 and a goal of 10.000.000 by 31 dic 2027. */
+export function seedGoalRecipe({ withGoal = true }: { withGoal?: boolean } = {}): void {
+  db.today = '2026-11-29'
+  db.accounts.push(
+    makeAccount({ id: SAVINGS_ID, name: 'Ahorro hijo', type: 'savings', balance: '3500000', balance_base: '3500000', color: '#00a05a' }),
+  )
+  if (withGoal) {
+    db.goals = [
+      { id: 50, name: 'Ahorro hijo', account_id: SAVINGS_ID, target_amount: '10000000', target_date: '2027-12-31', is_archived: false },
+    ]
+  }
+}

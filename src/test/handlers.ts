@@ -22,6 +22,7 @@ import { normalizeText } from '@/shared/lib/text'
 import { apiUrl } from './api'
 import { budgetFor, budgetStatus, categoryName, dailySpending, invalidLines, parentOf, periodOn, saveLines } from './budgets'
 import { db, nextId } from './db'
+import { goalList } from './goals'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
 const unauthorized = () =>
@@ -535,6 +536,12 @@ export const fundHandlers = [
   }),
 ]
 
+export const goalHandlers = [
+  http.get(apiUrl('/v1/goals'), ({ request }) =>
+    HttpResponse.json(goalList(new URL(request.url).searchParams.get('include_archived') === 'true')),
+  ),
+]
+
 export const handlers = [
   ...authHandlers,
   ...accountHandlers,
@@ -544,4 +551,5 @@ export const handlers = [
   ...apiKeyHandlers,
   ...budgetHandlers,
   ...fundHandlers,
+  ...goalHandlers,
 ]
