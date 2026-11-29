@@ -11,6 +11,7 @@ import type {
   CreateCategoryBody,
   CreateGoalBody,
   CreateLoanBody,
+  CreateRecurrenceBody,
   Entry,
   NetWorth,
   PutBudgetLineBody,
@@ -770,8 +771,47 @@ export const upcomingHandlers = [
   }),
 ]
 
+function recurrenceProblem(recurrence: Recurrence): Response | null {
+  if (recurrence.kind === 'transfer') {
+    if (!recurrence.to_account_id) return invalid('to_account_id is required for transfers')
+    if (recurrence.to_account_id === recurrence.account_id) return invalid('A transfer needs two different accounts')
+    if (recurrence.category_id) return invalid('Transfers have no category')
+  } else if (!recurrence.category_id) {
+    return invalid(`category_id is required for ${recurrence.kind} templates`)
+  }
+  if (recurrence.ends_on && recurrence.ends_on < recurrence.anchor_on) return invalid('ends_on must be on or after anchor_on')
+  return null
+}
+
 export const recurrenceHandlers = [
   http.get(apiUrl('/v1/recurrences'), () => HttpResponse.json(db.recurrences)),
+  http.post(apiUrl('/v1/recurrences'), async ({ request }) => {
+    const body = (await request.json()) as CreateRecurrenceBody
+    const recurrence: Recurrence = {
+      id: nextId(),
+      name: body.name,
+      kind: body.kind,
+      amount: body.amount,
+      currency: findAccount(body.account_id)?.currency ?? 'COP',
+      is_estimate: body.is_estimate ?? false,
+      account_id: body.account_id,
+      to_account_id: body.to_account_id ?? null,
+      category_id: body.category_id ?? null,
+      description: body.description ?? null,
+      payee: body.payee ?? null,
+      frequency: body.frequency,
+      anchor_on: body.anchor_on,
+      ends_on: body.ends_on ?? null,
+      days_of_month: body.days_of_month ?? [],
+      loan_id: body.loan_id ?? null,
+      is_active: body.is_active ?? true,
+      next_due_on: body.anchor_on >= db.today ? body.anchor_on : null,
+    }
+    const problem = recurrenceProblem(recurrence)
+    if (problem) return problem
+    db.recurrences.push(recurrence)
+    return HttpResponse.json(recurrence, { status: 201 })
+  }),
 ]
 
 export const handlers = [

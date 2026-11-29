@@ -1,7 +1,8 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import { unwrap } from '@/shared/api/errors'
-import { queryKeys } from '@/shared/api/query-keys'
+import { invalidatePlanning, queryKeys } from '@/shared/api/query-keys'
+import type { CreateRecurrenceBody } from '@/shared/api/types'
 
 /** The recurrence templates (salary, rent, subscriptions…) behind Próximos pagos. */
 export const recurrencesQuery = queryOptions({
@@ -11,4 +12,12 @@ export const recurrencesQuery = queryOptions({
 
 export function useRecurrences() {
   return useQuery(recurrencesQuery)
+}
+
+export function useCreateRecurrence() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: CreateRecurrenceBody) => unwrap(api.POST('/v1/recurrences', { body })),
+    onSuccess: () => invalidatePlanning(queryClient),
+  })
 }
