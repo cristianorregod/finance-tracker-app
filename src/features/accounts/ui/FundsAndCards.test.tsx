@@ -1,8 +1,11 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import type { ReplaceFundCategoriesBody } from '@/shared/api/types'
 import { db } from '@/test/db'
+import { makeAccount } from '@/test/fixtures'
 import { FUND_ID, seedFundRecipe } from '@/test/recipes'
 import { renderApp } from '@/test/render'
+import { server } from '@/test/server'
 
 function sectionTitled(name: string): HTMLElement {
   const section = screen.getByRole('heading', { name }).closest('section')
@@ -52,5 +55,41 @@ describe('funds and card statements', () => {
     expect(screen.getByText('Próximo pago (estimado)').nextSibling).toHaveTextContent('$ 1.610.000 · 5 dic')
     expect(screen.getByText('Saldo al corte del 20 nov').nextSibling).toHaveTextContent('−$ 1.610.000')
     expect(screen.getByText('Ciclo en curso').nextSibling).toHaveTextContent('$ 240.000')
+  })
+
+  it('links a fund to the categories it covers', async () => {
+    db.accounts.push(makeAccount({ id: FUND_ID, name: 'Fondo de mercado', type: 'fund', balance: '400000', balance_base: '400000' }))
+    let body: ReplaceFundCategoriesBody | undefined
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'PUT' && request.url.endsWith('/fund-categories')) {
+        void request.clone().json().then((json) => (body = json as ReplaceFundCategoriesBody))
+      }
+    })
+    const { user } = renderApp({ route: `/cuentas/${FUND_ID}` })
+
+    const panel = (await screen.findByRole('heading', { name: 'Categorías que cubre' })).closest('section')!
+    expect(await within(panel).findByText(/Aún no cubre categorías/)).toBeInTheDocument()
+    await user.click(within(panel).getByRole('button', { name: 'Editar categorías' }))
+
+    const sheet = screen.getByRole('dialog', { name: 'Categorías que cubre' })
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Mercado' }))
+    expect(within(sheet).getByRole('checkbox', { name: /Todo el grupo Alimentación/ })).toBeDisabled()
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar categorías' }))
+
+    expect(await screen.findByText('Categorías del fondo guardadas')).toBeInTheDocument()
+    expect(body).toEqual({ category_ids: [31], starts_on: null })
+    expect(await within(panel).findByText('Mercado · desde el 1 nov')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('explains that another fund already covers a category', async () => {
+    seedFundRecipe()
+    db.accounts.push(makeAccount({ id: 6, name: 'Fondo Viaje', type: 'fund', balance: '0', balance_base: '0' }))
+    const { user } = renderApp({ route: '/cuentas/6' })
+    await user.click(await screen.findByRole('button', { name: 'Editar categorías' }))
+    const sheet = screen.getByRole('dialog', { name: 'Categorías que cubre' })
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Mercado' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar categorías' }))
+    expect(await within(sheet).findByText('Esa categoría ya la cubre otro fondo.')).toBeInTheDocument()
   })
 })

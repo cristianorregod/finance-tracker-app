@@ -20,7 +20,7 @@ import type {
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
 import { normalizeText } from '@/shared/lib/text'
 import { apiUrl } from './api'
-import { budgetFor, budgetStatus, dailySpending, invalidLines, periodOn, saveLines } from './budgets'
+import { budgetFor, budgetStatus, categoryName, dailySpending, invalidLines, parentOf, periodOn, saveLines } from './budgets'
 import { db, nextId } from './db'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
@@ -466,11 +466,73 @@ export const budgetHandlers = [
   }),
 ]
 
+/** Expense categories covered by a group or by one of its categories (the API's family check). */
+function familyOf(categoryId: number): number[] {
+  const group = db.categories.find((g) => g.id === categoryId)
+  if (group) return [group.id, ...group.children.map((child) => child.id)]
+  const parent = db.categories.find((g) => g.children.some((child) => child.id === categoryId))
+  return parent ? [categoryId, parent.id] : [categoryId]
+}
+
 export const fundHandlers = [
   http.get(apiUrl('/v1/reports/funds'), () =>
     HttpResponse.json({ on: db.today, period: { starts_on: '2026-11-01', ends_on: '2026-11-30' }, funds: db.funds }),
   ),
   http.get(apiUrl('/v1/reports/card-statements'), () => HttpResponse.json({ on: db.today, cards: db.cardStatements })),
+  http.get(apiUrl('/v1/accounts/:id/fund-categories'), ({ params }) => {
+    const account = findAccount(params.id)
+    if (!account) return notFound('Account not found')
+    return HttpResponse.json(db.funds.find((fund) => fund.account_id === account.id)?.categories ?? [])
+  }),
+  http.put(apiUrl('/v1/accounts/:id/fund-categories'), async ({ params, request }) => {
+    const account = findAccount(params.id)
+    if (!account) return notFound('Account not found')
+    if (account.type !== 'fund') return invalid('Only fund accounts can cover categories')
+    const body = (await request.json()) as { category_ids: number[]; starts_on?: string | null }
+    const ids = [...new Set(body.category_ids)]
+    if (ids.some((id) => familyOf(id).some((other) => other !== id && ids.includes(other)))) {
+      return invalid('Link either a group or its categories, not both')
+    }
+    for (const id of ids) {
+      const taken = db.funds.find(
+        (fund) =>
+          fund.account_id !== account.id &&
+          fund.categories.some((link) => link.ends_on === null && familyOf(id).includes(link.category_id)),
+      )
+      if (taken) return conflict(`'${categoryName(id)}' is already covered by another fund`)
+    }
+    let fund = db.funds.find((item) => item.account_id === account.id)
+    if (!fund) {
+      fund = {
+        account_id: account.id,
+        name: account.name,
+        currency: account.currency,
+        balance: account.balance,
+        has_links: false,
+        categories: [],
+        available: null,
+        payable: null,
+        overpaid: false,
+        cards: [],
+        this_period: null,
+      }
+      db.funds.push(fund)
+    }
+    const kept = fund.categories.filter((link) => link.ends_on === null && ids.includes(link.category_id))
+    const added = ids
+      .filter((id) => !kept.some((link) => link.category_id === id))
+      .map((id) => ({
+        category_id: id,
+        name: categoryName(id),
+        parent_id: parentOf(id),
+        starts_on: body.starts_on ?? '2026-11-01',
+        ends_on: null,
+      }))
+    fund.categories = [...kept, ...added]
+    fund.has_links = fund.categories.length > 0
+    if (fund.has_links && fund.available === null) Object.assign(fund, { available: account.balance, payable: '0' })
+    return HttpResponse.json(fund.categories)
+  }),
 ]
 
 export const handlers = [

@@ -1,4 +1,4 @@
-import type { FundCard, FundReportItem } from '@/shared/api/types'
+import type { CategoryGroup, FundCard, FundReportItem } from '@/shared/api/types'
 import { formatDayMonth } from '@/shared/lib/dates'
 import { BASE_CURRENCY, formatMoney, type Minor, toMinor } from '@/shared/lib/money'
 
@@ -53,4 +53,46 @@ export function coveredNames(item: Pick<FundReportItem, 'categories'>): string {
     .filter((link) => link.ends_on === null)
     .map((link) => link.name)
     .join(', ')
+}
+
+export interface LinkChoice {
+  id: number
+  label: string
+  disabledReason: string | null
+}
+
+export interface LinkChoiceGroup {
+  id: number
+  name: string
+  options: LinkChoice[]
+}
+
+/**
+ * The expense categories a fund can cover, by group. A fund covers a group or some of its
+ * categories, not both, so the options that would mix them are disabled.
+ */
+export function linkChoices(groups: CategoryGroup[], selected: ReadonlySet<number>): LinkChoiceGroup[] {
+  return groups
+    .filter((group) => group.kind === 'expense' && !group.is_archived)
+    .map((group) => {
+      const children = group.children.filter((child) => !child.is_archived)
+      const childSelected = children.some((child) => selected.has(child.id))
+      const groupSelected = selected.has(group.id)
+      return {
+        id: group.id,
+        name: group.name,
+        options: [
+          {
+            id: group.id,
+            label: children.length ? `Todo el grupo ${group.name}` : group.name,
+            disabledReason: childSelected && !groupSelected ? 'Ya cubre categorías del grupo' : null,
+          },
+          ...children.map((child) => ({
+            id: child.id,
+            label: child.name,
+            disabledReason: groupSelected && !selected.has(child.id) ? 'Ya cubre todo el grupo' : null,
+          })),
+        ],
+      }
+    })
 }

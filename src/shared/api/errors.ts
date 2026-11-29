@@ -57,6 +57,14 @@ const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   [/budget period was just saved/i, 'El periodo se acaba de guardar. Inténtalo de nuevo.'],
   [/start_day must be between/i, 'El día de inicio va del 1 al 28.'],
   [/fixed_ramp_days must be between/i, 'Los días de gastos fijos van del 1 al 15.'],
+  // Funds
+  [/link either a group or its categories/i, 'Un fondo cubre un grupo entero o algunas de sus categorías, no ambos.'],
+  [/already covered by another fund/i, 'Esa categoría ya la cubre otro fondo.'],
+  [/only funds in the base currency/i, 'Solo un fondo en pesos puede cubrir categorías.'],
+  [/funds can only cover expense categories/i, 'Un fondo solo cubre categorías de gasto.'],
+  [/only fund accounts can cover categories/i, 'Solo una cuenta de tipo fondo puede cubrir categorías.'],
+  [/both categories are covered by funds/i, 'Las dos categorías están cubiertas por fondos: desvincula una antes de combinarlas.'],
+  [/two funds would cover the same categories/i, 'Dos fondos quedarían cubriendo las mismas categorías: desvincula uno primero.'],
   // Planning, shared
   [/category .* is archived/i, 'Esa categoría está archivada.'],
   [/account .* is archived/i, 'Esa cuenta está archivada.'],

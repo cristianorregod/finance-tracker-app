@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { CardStatement, FundReportItem } from '@/shared/api/types'
-import { makeAccount } from '@/test/fixtures'
+import { makeAccount, makeCategoryTree } from '@/test/fixtures'
 import { cardPaymentAmount, statementView } from './cards'
-import { coveredNames, fundFigures, overpaidText, statementPayables, statementPayableText } from './funds'
+import { coveredNames, fundFigures, linkChoices, overpaidText, statementPayables, statementPayableText } from './funds'
 
 /** "Fondo de mercado" at step 4 of recetario 4.2. */
 const fund: FundReportItem = {
@@ -41,6 +41,19 @@ describe('funds', () => {
       'El fondo pagó $ 50.000 de más a las tarjetas: revisa si un pago incluyó compras de otras categorías.',
     )
     expect(overpaidText(fundFigures(fund)!)).toBeNull()
+  })
+
+  it('covers a group or some of its categories, never both', () => {
+    const tree = makeCategoryTree()
+    const food = linkChoices(tree, new Set([31])).find((group) => group.name === 'Alimentación')!
+    expect(food.options.map((option) => [option.label, option.disabledReason])).toEqual([
+      ['Todo el grupo Alimentación', 'Ya cubre categorías del grupo'],
+      ['Mercado', null],
+      ['Restaurantes', null],
+      ['Domicilios', null],
+    ])
+    const housing = linkChoices(tree, new Set([20])).find((group) => group.name === 'Vivienda')!
+    expect(housing.options.map((option) => option.disabledReason)).toEqual([null, 'Ya cubre todo el grupo', 'Ya cubre todo el grupo'])
   })
 })
 
