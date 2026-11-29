@@ -34,9 +34,12 @@ Before every commit run `pnpm lint && pnpm typecheck && pnpm test --run && pnpm 
   named UI export. Connections between features (pay a card from Cuentas, an account's
   movements, the capture sheet) are wired in `src/app` through props.
 - **Sheets are URL state** (`?tx=`, `?nuevo=`, `?editar=`, `?pagar=`) rendered by
-  `src/app/AppSheets.tsx`; open and close them with `useSheetParams`.
+  `src/app/AppSheets.tsx`; screen-specific sheets (`?linea=`, `?cubre=`, `?meta=`, `?credito=`,
+  `?pago=`, `?plantilla=`) are rendered by their screen. Open and close them with
+  `useSheetParams` and add new keys to `SHEET_PARAMS`.
 - **Invalidate with `src/shared/api/query-keys.ts`**: anything that writes a movement calls
-  `invalidateLedger`.
+  `invalidateLedger`; planning writes (budget lines and settings, fund links, goals, loans,
+  recurrence templates) call `invalidatePlanning`.
 - **Server state only in TanStack Query.** Do not add Redux or another global store.
   Small client-only state (theme, last used account) uses `localStorage` behind a helper.
 - **Styling** is plain CSS: tokens in `src/shared/ui/tokens.css`, one `*.module.css` per
@@ -50,6 +53,9 @@ Before every commit run `pnpm lint && pnpm typecheck && pnpm test --run && pnpm 
 - **Dates**: plain `YYYY-MM-DD` strings in `America/Bogota`. Never call
   `new Date('YYYY-MM-DD')`; it parses as UTC and shifts the day.
 - **Balances are computed server-side.** Never derive an account balance on the client.
+- **Planning figures are computed server-side too**: pace, planned by day, fund available and
+  payable, goal progress, installments paid and card statements come from the API; `model/`
+  only formats them. Card statements and upcoming card payments are estimates and say so.
 - **Deletes wait for the undo toast** to expire before calling the API (see
   `useDeleteWithUndo`); the toast's `onExpire` is where delayed work commits.
 
@@ -58,6 +64,9 @@ Before every commit run `pnpm lint && pnpm typecheck && pnpm test --run && pnpm 
 Vitest + Testing Library + MSW. `src/test/handlers.ts` implements the API over an in-memory
 db (`src/test/db.ts`, reset after each test); `renderApp({ route })` renders the real routes.
 Put pure logic in `model/` and unit-test it; component-test flows through `renderApp`.
+Planning reports are simulated in `src/test/budgets.ts`, `goals.ts` and `loans.ts` (funds, card
+statements and upcoming items are seeded rows); `src/test/recipes.ts` seeds the design's
+recetario (4.1 pace, 4.2 fund, 4.4 goal, 4.5 loan, 4.6 upcoming).
 
 ## Language
 

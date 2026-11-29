@@ -1,7 +1,9 @@
 # Finance Tracker App
 
 Mobile-first web app (installable PWA) for day-to-day personal finances: quick capture of
-movements, accounts and credit cards, net worth and monthly spending. It is the frontend of
+movements, accounts and credit cards, net worth and monthly spending, plus planning: budgets
+with a pace, funds linked to categories, savings goals, loan cards, recurring payments and
+upcoming payments. It is the frontend of
 `finance-tracker-api`, the companion FastAPI ledger where balances and reports are computed
 server-side.
 
@@ -46,17 +48,28 @@ and on pull requests.
 | Route | Screen |
 |---|---|
 | `/login` | Sign in |
-| `/` | Inicio: this month's spending against the same point last month, pace chart, net worth, spending by group, six-month cash flow, upcoming card payments, latest movements |
+| `/` | Inicio: with a budget, "Vas $ X por encima/por debajo del ritmo" and the period's spending against the planned pace (`budget-status` + `daily-spending`); without one, this month against the same point last month. Also net worth, spending by group, six-month cash flow, upcoming payments and latest movements |
 | `/movimientos` | Movements by day, with search and filters in the URL (`q`, `cuenta`, `categoria`, `tipo`, `desde`, `hasta`) and load more |
-| `/cuentas`, `/cuentas/:id` | Net worth, accounts by type (funds in their own group), cards with limit and due days; account detail with its movements and "Conciliar saldo" (an adjustment for the difference with the real balance) |
-| `/mas` | Ajustes: links to categories, API keys and the Shortcuts guide; profile, theme, exchange rates, sign out |
+| `/presupuestos` | Budget of the period (`?periodo=`, `?vista=quincena`): lines by group with today's pace, overspending in red and the linked fund's available money, unbudgeted spending with "Crear presupuesto", "Editar montos" in place and `?linea=` for one line |
+| `/cuentas`, `/cuentas/:id` | Net worth, accounts by type, cards with limit, due days and the estimated statement; funds with available money, what they owe to cards and each card's statement share; account detail with its movements, "Conciliar saldo" and, for funds, "Categorías que cubre" (`?cubre=`) |
+| `/metas` | Savings goals on an account: progress, suggested monthly contribution, contribution this period (`?meta=`) |
+| `/creditos` | Loan cards: installment dots, paid and left, the month's check and the share of income (`?credito=`) |
+| `/proximos` | Upcoming payments: recurrences (confirm, "Es este", skip, with undo; `?pago=` to change amount or date) and estimated card payments |
+| `/recurrentes` | Recurrence templates: create, edit, pause and delete (`?plantilla=`) |
+| `/mas` | Más (reached from the header icon on phones): every section outside the bottom tabs |
+| `/ajustes` | Ajustes: budget settings (start day, fixed ramp), links to categories, API keys and the Shortcuts guide; profile, theme, exchange rates, sign out |
 | `/ajustes/categorias` | Category tree management |
 | `/ajustes/api-keys` | API keys: list (prefix, scopes, last use, expiry), create (the key is shown once) and revoke |
 | `/ajustes/atajos` | iPhone Shortcuts guide: "Oye Siri, gasto" and the Apple Pay (Wallet) automation, with copyable values |
 
+Phones show Inicio, Movimientos, the add button, Presupuestos and Cuentas in the bottom tabs;
+the desktop sidebar lists every section.
+
 Sheets live in search params so they work on any route and close with the back button:
 `?tx=<id>` (movement detail), `?nuevo=gasto|ingreso|transferencia|devolucion` (capture),
-`?editar=<id>` (edit) and `?nuevo=transferencia&pagar=<card id>` (pay a card).
+`?editar=<id>` (edit) and `?nuevo=transferencia&pagar=<card id>[&desde=<fund id>]` (pay a card:
+prefilled with the statement's amount due, or the fund's share of it). Planning screens add
+their own (`?linea=`, `?cubre=`, `?meta=`, `?credito=`, `?pago=`, `?plantilla=`).
 
 ## Stack
 
@@ -78,12 +91,16 @@ src/
   features/
     auth/         Session, login, protected routes
     dashboard/    Inicio
+    budgets/      Presupuestos and the budget settings
     transactions/ Movements list, detail sheet, delete with undo
     quick-entry/  Capture sheet: quick text, split purchases, transfers, edits
-    accounts/     Accounts, cards, net worth, exchange rates
+    accounts/     Accounts, cards (estimated statements), funds (links, available), net worth, exchange rates
+    goals/        Metas
+    loans/        Créditos
+    upcoming/     Próximos pagos and recurrence templates
     categories/   Category tree, colours and management
     integrations/ API keys and the iPhone Shortcuts guide
-    settings/     Ajustes
+    settings/     Más and Ajustes
   shared/
     api/          Typed API client, session, query keys
     ui/           Tokens, global styles and atomic UI (atoms, molecules, organisms)
@@ -126,6 +143,15 @@ quick-entry rules (`src/features/quick-entry/model/quick-text.ts`), so it fills 
 instantly and offline. The API's parser (`POST /v1/quick-entries`, used by the iPhone
 Shortcuts) is the source of truth; `POST /v1/quick-entries/preview` is available if the app
 switches to it later.
+
+## Planning
+
+Planning never touches the ledger and the client never recalculates it: pace, available money,
+progress, installments and statements come from the API (`/v1/reports/budget-status`,
+`/funds`, `/card-statements`, `/upcoming`, `/goals`, `/loans`), and `model/` only turns them
+into text. Only confirming a recurrence writes a movement. Planning writes call
+`invalidatePlanning` (reports, goals, loans, recurrences); ledger writes call
+`invalidateLedger`, which also refreshes goals and loans.
 
 ## Money and dates
 
