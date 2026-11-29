@@ -23,12 +23,6 @@
   margin-top: 12px;
 }
 
-.fieldError {
-  color: var(--neg);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .error {
   color: var(--neg);
   font-weight: 600;

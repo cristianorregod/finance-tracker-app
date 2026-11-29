@@ -5,9 +5,3 @@
   margin: 10px 0 6px;
   font-size: 14px;
 }
-
-.fieldError {
-  color: var(--neg);
-  font-size: 14px;
-  font-weight: 600;
-}

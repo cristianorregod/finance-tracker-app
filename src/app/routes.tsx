@@ -1,6 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { LoginPage } from '@/features/auth/ui/LoginPage'
 import { RequireAuth } from '@/features/auth/ui/RequireAuth'
+import { CategoriesPage } from '@/features/categories/ui/CategoriesPage'
 import { DashboardPage } from '@/features/dashboard/ui/DashboardPage'
 import { MorePage } from '@/features/settings/ui/MorePage'
 import { MovementsPage } from '@/features/transactions/ui/MovementsPage'
@@ -22,6 +23,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'movimientos', element: <MovementsPage /> },
       { path: 'cuentas/:id', element: <AccountDetailRoute /> },
       { path: 'mas', element: <MorePage /> },
+      { path: 'ajustes/categorias', element: <CategoriesPage /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

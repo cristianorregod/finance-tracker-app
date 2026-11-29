@@ -26,3 +26,11 @@ export function convertWithRate(amount: Minor, rate: ExchangeRate): Minor {
   const rounded = (absolute + scale / 2n) / scale
   return negative ? -rounded : rounded
 }
+
+const RATE_FORMAT = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+
+/** "$ 4.050" or "$ 4.065,32": a rate as pesos per unit, keeping up to two decimals. */
+export function formatRate(rate: ExchangeRate): string {
+  const minor = rateToMinor(rate)
+  return `$\u00a0${RATE_FORMAT.format(Number(minor) / 100)}`
+}

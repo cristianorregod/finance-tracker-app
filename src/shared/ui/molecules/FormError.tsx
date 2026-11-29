@@ -9,7 +9,3 @@ export function FormError({ children }: { children?: ReactNode }) {
     </p>
   )
 }
-
-export function FieldError({ children }: { children?: ReactNode }) {
-  return children ? <span className={styles.fieldError}>{children}</span> : null
-}

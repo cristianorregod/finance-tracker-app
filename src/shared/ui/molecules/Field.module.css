@@ -5,6 +5,12 @@
   margin-top: 14px;
 }
 
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .label {
   font-size: 14px;
   font-weight: 600;
@@ -13,4 +19,10 @@
 .hint {
   font-size: 13px;
   color: var(--mute);
+}
+
+.error {
+  color: var(--neg);
+  font-size: 14px;
+  font-weight: 600;
 }

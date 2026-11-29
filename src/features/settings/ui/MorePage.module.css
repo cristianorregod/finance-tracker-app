@@ -5,22 +5,47 @@
   align-items: start;
 }
 
-.kv {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
-  align-items: center;
+.menu {
+  margin-bottom: 16px;
 }
 
-.kv:last-of-type {
+.menu a {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 20px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+}
+
+.menu a:last-child {
   border-bottom: 0;
 }
 
-.kv b {
-  text-align: right;
-  overflow-wrap: anywhere;
+.menu a:hover strong {
+  text-decoration: underline;
+}
+
+.icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.text span {
+  font-size: 13px;
+  color: var(--mute);
 }
 
 .actions {

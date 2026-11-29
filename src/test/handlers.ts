@@ -3,11 +3,13 @@ import type {
   Account,
   CategorizedTransactionBody,
   CreateAccountBody,
+  CreateCategoryBody,
   Entry,
   NetWorth,
   Transaction,
   TransferBody,
   UpdateAccountBody,
+  UpdateCategoryBody,
   UpdateTransactionBody,
 } from '@/shared/api/types'
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
@@ -295,4 +297,55 @@ export const reportHandlers = [
   }),
 ]
 
-export const handlers = [...authHandlers, ...accountHandlers, ...ledgerHandlers, ...reportHandlers]
+function findCategory(id: unknown) {
+  for (const group of db.categories) {
+    if (group.id === Number(id)) return { category: group, group }
+    const child = group.children.find((c) => c.id === Number(id))
+    if (child) return { category: child, group }
+  }
+  return undefined
+}
+
+export const categoryHandlers = [
+  http.post(apiUrl('/v1/categories'), async ({ request }) => {
+    const body = (await request.json()) as CreateCategoryBody
+    const base = { id: nextId(), name: body.name, icon: null, color: body.color ?? null, sort_order: 0, is_archived: false }
+    if (body.parent_id) {
+      const parent = db.categories.find((g) => g.id === body.parent_id)
+      if (!parent) return notFound('Parent category not found')
+      const child = { ...base, parent_id: parent.id, kind: parent.kind }
+      parent.children.push(child)
+      return HttpResponse.json(child, { status: 201 })
+    }
+    const group = { ...base, parent_id: null, kind: body.kind ?? 'expense', children: [] }
+    db.categories.push(group)
+    return HttpResponse.json(group, { status: 201 })
+  }),
+  http.patch(apiUrl('/v1/categories/:id'), async ({ params, request }) => {
+    const found = findCategory(params.id)
+    if (!found) return notFound('Category not found')
+    const body = (await request.json()) as UpdateCategoryBody
+    if (body.name) found.category.name = body.name
+    if (body.color !== undefined) found.category.color = body.color ?? null
+    return HttpResponse.json(found.category)
+  }),
+  http.post(apiUrl('/v1/categories/:id/merge'), async ({ params, request }) => {
+    const found = findCategory(params.id)
+    const { target_id } = (await request.json()) as { target_id: number }
+    const target = findCategory(target_id)
+    if (!found || !target) return notFound('Category not found')
+    for (const t of db.transactions) if (t.category_id === found.category.id) t.category_id = target.category.id
+    found.category.is_archived = true
+    return HttpResponse.json(target.category)
+  }),
+  http.post(apiUrl('/v1/categories/:id/:action'), ({ params }) => {
+    const found = findCategory(params.id)
+    if (!found) return notFound('Category not found')
+    const archived = params.action === 'archive'
+    found.category.is_archived = archived
+    if (found.category === found.group) found.group.children.forEach((child) => (child.is_archived = archived))
+    return HttpResponse.json(found.category)
+  }),
+]
+
+export const handlers = [...authHandlers, ...accountHandlers, ...categoryHandlers, ...ledgerHandlers, ...reportHandlers]

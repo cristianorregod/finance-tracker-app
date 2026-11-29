@@ -1,0 +1,114 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.toolbar > div:first-child {
+  flex: 0 1 280px;
+}
+
+.groups {
+  columns: 2 320px;
+  column-gap: 32px;
+}
+
+.group {
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 4px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  text-align: left;
+  color: inherit;
+}
+
+.group:first-child .head {
+  margin-top: 4px;
+}
+
+.head i {
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--c);
+  flex: none;
+}
+
+.head h2 {
+  flex: 1;
+}
+
+.head:hover h2 {
+  text-decoration: underline;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0 8px 38px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  color: inherit;
+}
+
+.row:hover span:first-child {
+  text-decoration: underline;
+}
+
+.archived {
+  color: var(--mute);
+}
+
+.add {
+  margin-left: 38px;
+  margin-top: 4px;
+}
+
+.section {
+  margin-top: 22px;
+}
+
+.section h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.row2 {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.row2 > :first-child {
+  flex: 1;
+}
+
+.hint {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.note {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 24px;
+}

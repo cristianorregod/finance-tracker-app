@@ -1,16 +1,22 @@
+import { Link } from 'react-router'
 import { useLogout, useMe } from '@/features/auth/api/queries'
+import { useExchangeRates } from '@/features/accounts/api/exchange-rates'
 import { Button } from '@/shared/ui/atoms/Button'
+import { Icon } from '@/shared/ui/atoms/Icon'
+import { KeyValue } from '@/shared/ui/molecules/KeyValue'
 import { PageHeader } from '@/shared/ui/molecules/PageHeader'
 import { Panel } from '@/shared/ui/molecules/Panel'
 import { ThemeToggle } from '@/shared/ui/molecules/ThemeToggle'
+import { ExchangeRatesPanel } from './ExchangeRatesPanel'
 import styles from './MorePage.module.css'
 
 const ROLE_LABELS: Record<string, string> = { ADMIN: 'Administrador', USER: 'Usuario' }
 
-/** Más / Ajustes: profile, theme and sign out. */
+/** Más / Ajustes: categories, exchange rates, profile, theme and sign out. */
 export function MorePage() {
   const me = useMe()
   const logout = useLogout()
+  const rates = useExchangeRates('USD')
   const user = me.data
 
   return (
@@ -19,22 +25,27 @@ export function MorePage() {
         title="Ajustes"
         sub={user ? `Moneda base ${user.base_currency} · zona horaria ${user.timezone}` : undefined}
       />
+      <Panel className={styles.menu}>
+        <nav aria-label="Más secciones">
+          <Link to="/ajustes/categorias">
+            <span className={styles.icon}>
+              <Icon name="tag" />
+            </span>
+            <span className={styles.text}>
+              <strong>Categorías</strong>
+              <span>Grupos, categorías y el color de cada línea</span>
+            </span>
+            <Icon name="chev" size={18} />
+          </Link>
+        </nav>
+      </Panel>
       <div className={styles.grid}>
         <Panel title="Perfil">
           {user ? (
             <>
-              <div className={styles.kv}>
-                <span>Nombre</span>
-                <b>{user.name}</b>
-              </div>
-              <div className={styles.kv}>
-                <span>Correo</span>
-                <b>{user.email}</b>
-              </div>
-              <div className={styles.kv}>
-                <span>Rol</span>
-                <b>{ROLE_LABELS[user.role] ?? user.role}</b>
-              </div>
+              <KeyValue label="Nombre">{user.name}</KeyValue>
+              <KeyValue label="Correo">{user.email}</KeyValue>
+              <KeyValue label="Rol">{ROLE_LABELS[user.role] ?? user.role}</KeyValue>
             </>
           ) : (
             <p className="muted">Cargando…</p>
@@ -49,6 +60,7 @@ export function MorePage() {
           <ThemeToggle />
           <p className={styles.note}>“Sistema” sigue la apariencia de tu dispositivo.</p>
         </Panel>
+        <ExchangeRatesPanel rates={rates.data} error={rates.error} />
       </div>
     </>
   )

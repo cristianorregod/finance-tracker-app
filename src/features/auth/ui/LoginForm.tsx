@@ -31,7 +31,7 @@ export function LoginForm({ onSubmit, pending, error }: LoginFormProps) {
         <h1>Inicia sesión</h1>
         <p className={styles.sub}>Tus movimientos, cuentas y patrimonio en un solo lugar.</p>
         <form className={styles.form} onSubmit={submit} noValidate>
-          <Field label="Correo">
+          <Field label="Correo" error={errors.email}>
             <Input
               type="email"
               name="email"
@@ -41,9 +41,8 @@ export function LoginForm({ onSubmit, pending, error }: LoginFormProps) {
               onChange={(event) => setEmail(event.target.value)}
               aria-invalid={errors.email ? true : undefined}
             />
-            {errors.email ? <span className={styles.fieldError}>{errors.email}</span> : null}
           </Field>
-          <Field label="Contraseña">
+          <Field label="Contraseña" error={errors.password}>
             <Input
               type="password"
               name="password"
@@ -52,7 +51,6 @@ export function LoginForm({ onSubmit, pending, error }: LoginFormProps) {
               onChange={(event) => setPassword(event.target.value)}
               aria-invalid={errors.password ? true : undefined}
             />
-            {errors.password ? <span className={styles.fieldError}>{errors.password}</span> : null}
           </Field>
           <p className={styles.error} role="alert">
             {error}

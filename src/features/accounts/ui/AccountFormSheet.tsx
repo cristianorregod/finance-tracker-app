@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/atoms/Button'
 import { Input, Select } from '@/shared/ui/atoms/Input'
 import { ColorPicker } from '@/shared/ui/molecules/ColorPicker'
 import { Field, FieldGroup } from '@/shared/ui/molecules/Field'
-import { FieldError, FormError } from '@/shared/ui/molecules/FormError'
+import { FormError } from '@/shared/ui/molecules/FormError'
 import { SegmentedControl } from '@/shared/ui/molecules/SegmentedControl'
 import { Sheet, SheetHeader } from '@/shared/ui/molecules/Sheet'
 import { Toggle } from '@/shared/ui/molecules/Toggle'
@@ -71,7 +71,7 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
         <h2>{creating ? 'Nueva cuenta' : 'Editar cuenta'}</h2>
       </SheetHeader>
       <form onSubmit={(event) => void submit(event)} noValidate>
-        <Field label="Nombre">
+        <Field label="Nombre" error={errors.name}>
           <Input
             data-autofocus
             value={values.name}
@@ -81,7 +81,6 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
             onChange={(event) => set('name', event.target.value)}
             aria-invalid={errors.name ? true : undefined}
           />
-          <FieldError>{errors.name}</FieldError>
         </Field>
         <div className={styles.two}>
           <Field label="Tipo">
@@ -93,14 +92,13 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
               ))}
             </Select>
           </Field>
-          <Field label="Entidad">
+          <Field label="Entidad" error={errors.institution}>
             <Input
               value={values.institution}
               placeholder="Opcional"
               autoComplete="off"
               onChange={(event) => set('institution', event.target.value)}
             />
-            <FieldError>{errors.institution}</FieldError>
           </Field>
         </div>
         <FieldGroup label="Moneda">
@@ -113,7 +111,7 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
         </FieldGroup>
         {card ? (
           <>
-            <Field label="Cupo">
+            <Field label="Cupo" error={errors.creditLimit}>
               <Input
                 inputMode="decimal"
                 value={values.creditLimit}
@@ -122,10 +120,9 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
                 onChange={(event) => set('creditLimit', event.target.value)}
                 aria-invalid={errors.creditLimit ? true : undefined}
               />
-              <FieldError>{errors.creditLimit}</FieldError>
             </Field>
             <div className={styles.two}>
-              <Field label="Día de corte">
+              <Field label="Día de corte" error={errors.statementDay}>
                 <Input
                   inputMode="numeric"
                   value={values.statementDay}
@@ -133,9 +130,8 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
                   onChange={(event) => set('statementDay', event.target.value)}
                   aria-invalid={errors.statementDay ? true : undefined}
                 />
-                <FieldError>{errors.statementDay}</FieldError>
               </Field>
-              <Field label="Día de pago">
+              <Field label="Día de pago" error={errors.paymentDueDay}>
                 <Input
                   inputMode="numeric"
                   value={values.paymentDueDay}
@@ -143,7 +139,6 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
                   onChange={(event) => set('paymentDueDay', event.target.value)}
                   aria-invalid={errors.paymentDueDay ? true : undefined}
                 />
-                <FieldError>{errors.paymentDueDay}</FieldError>
               </Field>
             </div>
           </>
@@ -152,6 +147,7 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
           <Field
             label={card ? 'Deuda actual' : 'Saldo actual'}
             hint="Se registra como un ajuste “Saldo inicial” con fecha de hoy."
+            error={errors.openingBalance}
           >
             <Input
               inputMode="decimal"
@@ -161,7 +157,6 @@ export function AccountFormSheet({ account, existingCount = 0, onSubmit, onClose
               onChange={(event) => set('openingBalance', event.target.value)}
               aria-invalid={errors.openingBalance ? true : undefined}
             />
-            <FieldError>{errors.openingBalance}</FieldError>
           </Field>
         ) : null}
         <FieldGroup label="Color">
