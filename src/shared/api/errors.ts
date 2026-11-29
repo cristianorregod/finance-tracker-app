@@ -65,6 +65,9 @@ const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   [/only fund accounts can cover categories/i, 'Solo una cuenta de tipo fondo puede cubrir categorías.'],
   [/both categories are covered by funds/i, 'Las dos categorías están cubiertas por fondos: desvincula una antes de combinarlas.'],
   [/two funds would cover the same categories/i, 'Dos fondos quedarían cubriendo las mismas categorías: desvincula uno primero.'],
+  // Goals
+  [/already has an active goal/i, 'Esa cuenta ya tiene una meta activa.'],
+  [/goal needs an asset account/i, 'La meta necesita una cuenta de ahorro, no una tarjeta.'],
   // Planning, shared
   [/category .* is archived/i, 'Esa categoría está archivada.'],
   [/account .* is archived/i, 'Esa cuenta está archivada.'],

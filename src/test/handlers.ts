@@ -8,6 +8,7 @@ import type {
   CreateApiKeyBody,
   CreateAccountBody,
   CreateCategoryBody,
+  CreateGoalBody,
   Entry,
   NetWorth,
   PutBudgetLineBody,
@@ -15,6 +16,7 @@ import type {
   TransferBody,
   UpdateAccountBody,
   UpdateCategoryBody,
+  UpdateGoalBody,
   UpdateTransactionBody,
 } from '@/shared/api/types'
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
@@ -22,7 +24,7 @@ import { normalizeText } from '@/shared/lib/text'
 import { apiUrl } from './api'
 import { budgetFor, budgetStatus, categoryName, dailySpending, invalidLines, parentOf, periodOn, saveLines } from './budgets'
 import { db, nextId } from './db'
-import { goalList } from './goals'
+import { computeGoal, goalList, type StoredGoal } from './goals'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
 const unauthorized = () =>
@@ -536,10 +538,66 @@ export const fundHandlers = [
   }),
 ]
 
+function findGoal(id: unknown) {
+  return db.goals.find((goal) => goal.id === Number(id))
+}
+
+function goalProblem(goal: StoredGoal): Response | null {
+  const account = findAccount(goal.account_id)
+  if (!account) return notFound('Account not found')
+  if (account.kind !== 'asset') return invalid('A goal needs an asset account that holds the savings')
+  if (db.goals.some((other) => other.id !== goal.id && !other.is_archived && other.account_id === goal.account_id)) {
+    return conflict('This account already has an active goal')
+  }
+  return null
+}
+
 export const goalHandlers = [
   http.get(apiUrl('/v1/goals'), ({ request }) =>
     HttpResponse.json(goalList(new URL(request.url).searchParams.get('include_archived') === 'true')),
   ),
+  http.post(apiUrl('/v1/goals'), async ({ request }) => {
+    const body = (await request.json()) as CreateGoalBody
+    const goal: StoredGoal = {
+      id: nextId(),
+      name: body.name,
+      account_id: body.account_id,
+      target_amount: body.target_amount,
+      target_date: body.target_date ?? null,
+      is_archived: false,
+    }
+    const problem = goalProblem(goal)
+    if (problem) return problem
+    db.goals.push(goal)
+    return HttpResponse.json(computeGoal(goal), { status: 201 })
+  }),
+  http.patch(apiUrl('/v1/goals/:id'), async ({ params, request }) => {
+    const goal = findGoal(params.id)
+    if (!goal) return notFound('Goal not found')
+    const body = (await request.json()) as UpdateGoalBody
+    const next: StoredGoal = {
+      ...goal,
+      name: body.name ?? goal.name,
+      account_id: body.account_id ?? goal.account_id,
+      target_amount: body.target_amount ?? goal.target_amount,
+      target_date: 'target_date' in body ? (body.target_date ?? null) : goal.target_date,
+    }
+    const problem = goalProblem(next)
+    if (problem) return problem
+    Object.assign(goal, next)
+    return HttpResponse.json(computeGoal(goal))
+  }),
+  http.post(apiUrl('/v1/goals/:id/archive'), ({ params }) => {
+    const goal = findGoal(params.id)
+    if (!goal) return notFound('Goal not found')
+    goal.is_archived = true
+    return HttpResponse.json(computeGoal(goal))
+  }),
+  http.delete(apiUrl('/v1/goals/:id'), ({ params }) => {
+    if (!findGoal(params.id)) return notFound('Goal not found')
+    db.goals = db.goals.filter((goal) => goal.id !== Number(params.id))
+    return new HttpResponse(null, { status: 204 })
+  }),
 ]
 
 export const handlers = [

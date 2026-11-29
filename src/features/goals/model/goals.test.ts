@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { db } from '@/test/db'
-import { makeTransaction } from '@/test/fixtures'
+import { makeAccount, makeTransaction } from '@/test/fixtures'
 import { computeGoal, goalList } from '@/test/goals'
 import { SAVINGS_ID, seedGoalRecipe } from '@/test/recipes'
-import { goalsTitle, goalView } from './goals'
+import { goalAccounts, goalsTitle, goalView, toCreateGoalBody, validateGoalForm } from './goals'
 
 describe('goals (recetario 4.4)', () => {
   it('reads progress and the suggested contribution', () => {
@@ -50,5 +50,29 @@ describe('goals (recetario 4.4)', () => {
     expect(goalView(overdue).status).toBe('Vencida')
     const undated = computeGoal({ ...db.goals[0]!, target_date: null })
     expect(goalView(undated)).toMatchObject({ suggested: 'Sin fecha, sin aporte sugerido', note: 'Sin fecha · saldo de Ahorro hijo' })
+  })
+})
+
+describe('goal form', () => {
+  it('validates and builds the body in the account currency', () => {
+    expect(validateGoalForm({ name: ' ', accountId: '', targetAmount: '0', targetDate: '' }, 'COP')).toEqual({
+      name: 'Escribe un nombre.',
+      accountId: 'Elige la cuenta que guarda el ahorro.',
+      targetAmount: 'Escribe un monto mayor que cero.',
+    })
+    expect(toCreateGoalBody({ name: ' Viaje ', accountId: '3', targetAmount: '2.500,50', targetDate: '' }, 'USD')).toEqual({
+      name: 'Viaje',
+      account_id: 3,
+      target_amount: '2500.50',
+      target_date: null,
+    })
+  })
+
+  it('offers asset accounts without another active goal', () => {
+    seedGoalRecipe()
+    const accounts = [...db.accounts, makeAccount({ id: 8, name: 'Vieja', is_archived: true })]
+    const goals = goalList(false).goals
+    expect(goalAccounts(accounts, goals).map((account) => account.name)).toEqual(['Banco A', 'Efectivo', 'Billetera USD'])
+    expect(goalAccounts(accounts, goals, goals[0]).map((account) => account.id)).toContain(SAVINGS_ID)
   })
 })

@@ -9,7 +9,7 @@ import styles from './Goals.module.css'
 
 interface GoalCardProps {
   goal: Goal
-  onEdit?: () => void
+  onEdit: () => void
 }
 
 /** A goal as a line with stations at 25, 50, 75 and 100 %. */
@@ -27,11 +27,9 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
         </h2>
       }
       aside={
-        onEdit ? (
-          <Button size="sm" onClick={onEdit} aria-label={`Editar ${goal.name}`}>
-            Editar
-          </Button>
-        ) : undefined
+        <Button size="sm" onClick={onEdit} aria-label={`Editar ${goal.name}`}>
+          Editar
+        </Button>
       }
     >
       <p className={styles.big}>{view.percent} %</p>

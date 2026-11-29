@@ -1,6 +1,6 @@
-import type { Goal, GoalList, GoalState } from '@/shared/api/types'
-import { formatMonthYear } from '@/shared/lib/dates'
-import { formatMoney, toMinor } from '@/shared/lib/money'
+import type { Account, CreateGoalBody, Goal, GoalList, GoalState, UpdateGoalBody } from '@/shared/api/types'
+import { formatMonthYear, isISODate } from '@/shared/lib/dates'
+import { formatAmountInput, formatMoney, type Minor, parseAmount, toDecimalString, toMinor } from '@/shared/lib/money'
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
@@ -53,4 +53,63 @@ export function goalView(goal: Goal): GoalView {
     status: STATUS_LABELS[goal.status],
     note: `${goal.target_date ? `Hasta ${formatMonthYear(goal.target_date)}` : 'Sin fecha'} · saldo de ${goal.account_name}`,
   }
+}
+
+/** Accounts that can hold a goal: active assets without another active goal. */
+export function goalAccounts(accounts: Account[], goals: Goal[], editing?: Goal): Account[] {
+  const taken = new Set(goals.filter((goal) => goal.id !== editing?.id).map((goal) => goal.account_id))
+  return accounts.filter((account) => account.kind === 'asset' && !account.is_archived && !taken.has(account.id))
+}
+
+export interface GoalFormValues {
+  name: string
+  accountId: string
+  targetAmount: string
+  targetDate: string
+}
+
+export type GoalFormErrors = Partial<Record<keyof GoalFormValues, string>>
+
+export const MAX_GOAL_NAME = 60
+
+export function emptyGoalForm(accountId?: number): GoalFormValues {
+  return { name: '', accountId: accountId ? String(accountId) : '', targetAmount: '', targetDate: '' }
+}
+
+export function goalFormFrom(goal: Goal): GoalFormValues {
+  return {
+    name: goal.name,
+    accountId: String(goal.account_id),
+    targetAmount: formatAmountInput(toMinor(goal.target_amount, goal.currency), goal.currency),
+    targetDate: goal.target_date ?? '',
+  }
+}
+
+function targetOf(values: GoalFormValues, currency: string): Minor | null {
+  return parseAmount(values.targetAmount, currency)
+}
+
+export function validateGoalForm(values: GoalFormValues, currency: string): GoalFormErrors {
+  const errors: GoalFormErrors = {}
+  const name = values.name.trim()
+  if (!name) errors.name = 'Escribe un nombre.'
+  else if (name.length > MAX_GOAL_NAME) errors.name = `Máximo ${MAX_GOAL_NAME} caracteres.`
+  if (!values.accountId) errors.accountId = 'Elige la cuenta que guarda el ahorro.'
+  const target = targetOf(values, currency)
+  if (target === null || target <= 0n) errors.targetAmount = 'Escribe un monto mayor que cero.'
+  if (values.targetDate && !isISODate(values.targetDate)) errors.targetDate = 'Elige una fecha válida.'
+  return errors
+}
+
+export function toCreateGoalBody(values: GoalFormValues, currency: string): CreateGoalBody {
+  return {
+    name: values.name.trim(),
+    account_id: Number(values.accountId),
+    target_amount: toDecimalString(targetOf(values, currency) ?? 0n, currency),
+    target_date: values.targetDate || null,
+  }
+}
+
+export function toUpdateGoalBody(values: GoalFormValues, currency: string): UpdateGoalBody {
+  return toCreateGoalBody(values, currency)
 }
