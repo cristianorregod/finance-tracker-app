@@ -47,6 +47,7 @@ const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   [/merged into one of its own categories/i, 'Un grupo no se puede combinar con una de sus categorías.'],
   [/group with categories cannot be nested/i, 'Un grupo con categorías no puede quedar dentro de otro.'],
   [/two different accounts/i, 'Elige dos cuentas distintas.'],
+  [/at most \d+ active API keys/i, 'Ya tienes el máximo de API keys activas. Revoca una primero.'],
 ]
 
 const CODE_MESSAGES: Record<string, string> = {

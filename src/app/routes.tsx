@@ -3,6 +3,7 @@ import { LoginPage } from '@/features/auth/ui/LoginPage'
 import { RequireAuth } from '@/features/auth/ui/RequireAuth'
 import { CategoriesPage } from '@/features/categories/ui/CategoriesPage'
 import { DashboardPage } from '@/features/dashboard/ui/DashboardPage'
+import { ApiKeysPage } from '@/features/integrations/ui/ApiKeysPage'
 import { MorePage } from '@/features/settings/ui/MorePage'
 import { MovementsPage } from '@/features/transactions/ui/MovementsPage'
 import { AccountDetailRoute, AccountsRoute } from './AccountRoutes'
@@ -24,6 +25,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'cuentas/:id', element: <AccountDetailRoute /> },
       { path: 'mas', element: <MorePage /> },
       { path: 'ajustes/categorias', element: <CategoriesPage /> },
+      { path: 'ajustes/api-keys', element: <ApiKeysPage /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import type {
   Account,
   CategorizedTransactionBody,
+  CreateApiKeyBody,
   CreateAccountBody,
   CreateCategoryBody,
   Entry,
@@ -15,7 +16,7 @@ import type {
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
 import { apiUrl } from './api'
 import { db, nextId } from './db'
-import { makeAccount, makeTransaction, sampleUser, tokenPair } from './fixtures'
+import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
 const unauthorized = () =>
   HttpResponse.json({ error: { code: 'authentication_failed', message: 'Not authenticated' } }, { status: 401 })
@@ -348,4 +349,36 @@ export const categoryHandlers = [
   }),
 ]
 
-export const handlers = [...authHandlers, ...accountHandlers, ...categoryHandlers, ...ledgerHandlers, ...reportHandlers]
+export const apiKeyHandlers = [
+  http.get(apiUrl('/v1/api-keys'), () => HttpResponse.json(db.apiKeys)),
+  http.post(apiUrl('/v1/api-keys'), async ({ request }) => {
+    const body = (await request.json()) as CreateApiKeyBody
+    const id = nextId()
+    const apiKey = makeApiKey({
+      id,
+      name: body.name,
+      prefix: `ftk_test${id}`,
+      scopes: body.scopes,
+      created_at: '2026-11-28T15:00:00Z',
+      expires_at: body.expires_at ?? null,
+      last_used_at: null,
+    })
+    db.apiKeys.unshift(apiKey)
+    return HttpResponse.json({ ...apiKey, key: `${apiKey.prefix}_sample-secret-${id}` }, { status: 201 })
+  }),
+  http.delete(apiUrl('/v1/api-keys/:id'), ({ params }) => {
+    const found = db.apiKeys.some((key) => key.id === Number(params.id))
+    if (!found) return notFound('API key not found')
+    db.apiKeys = db.apiKeys.filter((key) => key.id !== Number(params.id))
+    return new HttpResponse(null, { status: 204 })
+  }),
+]
+
+export const handlers = [
+  ...authHandlers,
+  ...accountHandlers,
+  ...categoryHandlers,
+  ...ledgerHandlers,
+  ...reportHandlers,
+  ...apiKeyHandlers,
+]

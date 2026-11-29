@@ -9,6 +9,7 @@ export const queryKeys = {
   transactions: ['transactions'] as const,
   reports: ['reports'] as const,
   exchangeRates: ['exchange-rates'] as const,
+  apiKeys: ['api-keys'] as const,
 }
 
 /** Everything a new, edited or deleted movement can change. */

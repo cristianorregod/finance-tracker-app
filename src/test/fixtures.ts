@@ -1,5 +1,6 @@
 import type {
   Account,
+  ApiKey,
   CategoryGroup,
   CategoryKind,
   Entry,
@@ -45,6 +46,20 @@ export function makeAccount(overrides: Partial<Account> = {}): Account {
     balance: '0',
     balance_base: '0',
     available_credit: null,
+    aliases: [],
+    ...overrides,
+  }
+}
+
+export function makeApiKey(overrides: Partial<ApiKey> = {}): ApiKey {
+  return {
+    id: 1,
+    name: 'Atajos de iPhone',
+    prefix: 'ftk_ab12cd34',
+    scopes: ['transactions:write'],
+    created_at: '2026-11-01T13:00:00Z',
+    expires_at: null,
+    last_used_at: '2026-11-28T13:14:00Z',
     ...overrides,
   }
 }

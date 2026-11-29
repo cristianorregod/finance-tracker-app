@@ -2,14 +2,15 @@
  * In-memory state behind the MSW handlers. Reset before every test; tests can seed it
  * directly. Balances are stored as given (the real API computes them).
  */
-import type { Account, CategoryGroup, ExchangeRate, Transaction } from '@/shared/api/types'
-import { makeAccount, makeCategoryTree, makeTransactions } from './fixtures'
+import type { Account, ApiKey, CategoryGroup, ExchangeRate, Transaction } from '@/shared/api/types'
+import { makeAccount, makeApiKey, makeCategoryTree, makeTransactions } from './fixtures'
 
 export interface MockDb {
   accounts: Account[]
   categories: CategoryGroup[]
   transactions: Transaction[]
   rates: ExchangeRate[]
+  apiKeys: ApiKey[]
   nextId: number
 }
 
@@ -51,6 +52,7 @@ function freshDb(): MockDb {
       { currency: 'USD', date: '2026-11-27', rate: '4050', source: 'manual' },
       { currency: 'USD', date: '2026-11-01', rate: '4120', source: 'trm' },
     ],
+    apiKeys: [makeApiKey()],
     nextId: 100,
   }
 }
