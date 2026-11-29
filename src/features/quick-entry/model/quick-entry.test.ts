@@ -172,10 +172,10 @@ describe('draft', () => {
       ],
     })
     expect(splitRemaining(split, ctx)).toBe(600_000n)
-    expect(remainingLabel(600_000n, 'COP')).toBe('Por asignar: $ 6.000')
+    expect(remainingLabel(600_000n, 'COP')).toBe('Por asignar: $\u00a06.000')
     expect(buildSubmission(split, ctx)).toEqual({
       ok: false,
-      error: 'Las líneas suman $ 222.000 y el total es $ 228.000.',
+      error: 'Las líneas suman $\u00a0222.000 y el total es $\u00a0228.000.',
     })
 
     const fixed = { ...split, lines: [split.lines[0]!, { amount: '46k', categoryId: 52 }] }

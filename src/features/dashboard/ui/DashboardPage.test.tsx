@@ -25,7 +25,7 @@ describe('dashboard', () => {
   it('compares this month with the same point last month', async () => {
     renderApp({ route: '/' })
     // This month: 12.000 + 228.000 + 52.611 − 80.000 = 212.611; October 1–28: 100.000.
-    expect(await screen.findByRole('heading', { name: 'Vas $ 113.000 por encima del mes pasado' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Vas $\u00a0113.000 por encima del mes pasado' })).toBeInTheDocument()
     expect(screen.getByText('Noviembre · día 28 de 30. Comparado con el 1 al 28 de octubre.')).toBeInTheDocument()
 
     const kpis = screen.getByRole('region', { name: 'Cifras del mes' })

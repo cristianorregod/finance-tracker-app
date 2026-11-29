@@ -36,13 +36,13 @@ describe('cumulative spending', () => {
 
 describe('headline', () => {
   it('compares with last month, rounded to thousands', () => {
-    expect(spendingHeadline(250_000_000n, 218_040_000n)).toBe('Vas $ 320.000 por encima del mes pasado')
-    expect(spendingHeadline(200_000_000n, 250_000_000n)).toBe('Vas $ 500.000 por debajo del mes pasado')
+    expect(spendingHeadline(250_000_000n, 218_040_000n)).toBe('Vas $\u00a0320.000 por encima del mes pasado')
+    expect(spendingHeadline(200_000_000n, 250_000_000n)).toBe('Vas $\u00a0500.000 por debajo del mes pasado')
     expect(spendingHeadline(200_050_000n, 200_000_000n)).toBe('Vas igual que el mes pasado')
   })
 
   it('handles a first month without history', () => {
-    expect(spendingHeadline(4_500_000n, 0n)).toBe('Llevas $ 45.000 gastados este mes')
+    expect(spendingHeadline(4_500_000n, 0n)).toBe('Llevas $\u00a045.000 gastados este mes')
     expect(spendingHeadline(0n, 0n)).toBe('Aún no hay gastos este mes')
   })
 

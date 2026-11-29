@@ -13,7 +13,7 @@ import {
   toMinor,
 } from './money'
 
-const NBSP = ' '
+const NBSP = '\u00a0'
 
 describe('toMinor / toDecimalString', () => {
   it.each([

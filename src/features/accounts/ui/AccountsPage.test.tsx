@@ -7,7 +7,7 @@ import { db } from '@/test/db'
 import { renderApp } from '@/test/render'
 import { server } from '@/test/server'
 
-const NBSP = ' '
+const NBSP = '\u00a0'
 
 function sectionTitled(name: string): HTMLElement {
   const section = screen.getByRole('heading', { name }).closest('section')

@@ -16,7 +16,7 @@ const EXPONENTS: Record<string, number> = { COP: 2, USD: 2 }
 /** Decimals a person types for each currency: whole pesos, cents for dollars. */
 const INPUT_DECIMALS: Record<string, number> = { COP: 0, USD: 2 }
 
-const NBSP = ' '
+const NBSP = '\u00a0'
 const MINUS = '−'
 const NF0 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 })
 const DECIMAL_PATTERN = /^(-?)(\d+)(?:\.(\d+))?$/
