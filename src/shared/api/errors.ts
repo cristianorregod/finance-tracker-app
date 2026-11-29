@@ -68,6 +68,13 @@ const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   // Goals
   [/already has an active goal/i, 'Esa cuenta ya tiene una meta activa.'],
   [/goal needs an asset account/i, 'La meta necesita una cuenta de ahorro, no una tarjeta.'],
+  // Loans
+  [/another active loan already uses this category/i, 'Otro crédito activo ya usa esa categoría.'],
+  [/loan needs an expense category inside a group/i, 'Elige una subcategoría de gasto, por ejemplo Créditos › Vehículo.'],
+  [/installments_total must be between/i, 'El número de cuotas va de 1 a 600.'],
+  [/set the account that pays the loan first/i, 'Elige la cuenta que paga el crédito para agregarlo a próximos pagos.'],
+  [/account that pays the loan must be in the base currency/i, 'La cuenta que paga el crédito debe estar en pesos.'],
+  [/every installment of this loan is already due/i, 'Todas las cuotas de este crédito ya vencieron.'],
   // Planning, shared
   [/category .* is archived/i, 'Esa categoría está archivada.'],
   [/account .* is archived/i, 'Esa cuenta está archivada.'],

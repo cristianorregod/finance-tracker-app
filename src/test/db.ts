@@ -11,6 +11,7 @@ import type {
   CategoryGroup,
   ExchangeRate,
   FundReportItem,
+  Recurrence,
   Transaction,
 } from '@/shared/api/types'
 import { makeAccount, makeApiKey, makeCategoryTree, makeTransactions } from './fixtures'
@@ -40,6 +41,7 @@ export interface MockDb {
   cardStatements: CardStatement[]
   goals: StoredGoal[]
   loans: StoredLoan[]
+  recurrences: Recurrence[]
   nextId: number
 }
 
@@ -106,6 +108,7 @@ function freshDb(): MockDb {
     ],
     goals: [],
     loans: [],
+    recurrences: [],
     nextId: 100,
   }
 }

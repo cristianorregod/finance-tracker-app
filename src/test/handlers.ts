@@ -9,14 +9,17 @@ import type {
   CreateAccountBody,
   CreateCategoryBody,
   CreateGoalBody,
+  CreateLoanBody,
   Entry,
   NetWorth,
   PutBudgetLineBody,
+  Recurrence,
   Transaction,
   TransferBody,
   UpdateAccountBody,
   UpdateCategoryBody,
   UpdateGoalBody,
+  UpdateLoanBody,
   UpdateTransactionBody,
 } from '@/shared/api/types'
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
@@ -25,7 +28,7 @@ import { apiUrl } from './api'
 import { budgetFor, budgetStatus, categoryName, dailySpending, invalidLines, parentOf, periodOn, saveLines } from './budgets'
 import { db, nextId } from './db'
 import { computeGoal, goalList, type StoredGoal } from './goals'
-import { loanList } from './loans'
+import { computeLoan, loanList, type StoredLoan } from './loans'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
 const unauthorized = () =>
@@ -601,10 +604,102 @@ export const goalHandlers = [
   }),
 ]
 
+function findLoan(id: unknown) {
+  return db.loans.find((loan) => loan.id === Number(id))
+}
+
+function loanProblem(loan: StoredLoan): Response | null {
+  if (parentOf(loan.category_id) === null) {
+    return invalid('A loan needs an expense category inside a group (e.g. Créditos > Vehículo)')
+  }
+  if (loan.installments_total < 1 || loan.installments_total > 600) return invalid('installments_total must be between 1 and 600')
+  if (db.loans.some((other) => other.id !== loan.id && !other.is_archived && other.category_id === loan.category_id)) {
+    return conflict('Another active loan already uses this category')
+  }
+  return null
+}
+
+/** "Agregar a próximos pagos": the loan's monthly expense template. */
+function loanRecurrence(loan: StoredLoan): Recurrence {
+  return {
+    id: nextId(),
+    name: loan.name,
+    kind: 'expense',
+    amount: loan.installment_amount,
+    currency: 'COP',
+    is_estimate: false,
+    account_id: loan.account_id ?? 0,
+    to_account_id: null,
+    category_id: loan.category_id,
+    description: loan.name,
+    payee: null,
+    frequency: 'monthly',
+    anchor_on: loan.first_due_on,
+    ends_on: computeLoan(loan).last_installment_on,
+    days_of_month: [Number(loan.first_due_on.slice(8, 10))],
+    loan_id: loan.id,
+    is_active: true,
+    next_due_on: computeLoan(loan).next_installment?.due_on ?? null,
+  }
+}
+
 export const loanHandlers = [
   http.get(apiUrl('/v1/loans'), ({ request }) =>
     HttpResponse.json(loanList(new URL(request.url).searchParams.get('include_archived') === 'true')),
   ),
+  http.post(apiUrl('/v1/loans'), async ({ request }) => {
+    const body = (await request.json()) as CreateLoanBody
+    const loan: StoredLoan = {
+      id: nextId(),
+      name: body.name,
+      installment_amount: body.installment_amount,
+      installments_total: body.installments_total,
+      first_due_on: body.first_due_on,
+      category_id: body.category_id,
+      account_id: body.account_id ?? null,
+      is_archived: false,
+      recurrence_id: null,
+    }
+    const problem = loanProblem(loan)
+    if (problem) return problem
+    if (body.add_to_upcoming) {
+      if (loan.account_id === null) return invalid('Set the account that pays the loan first')
+      const recurrence = loanRecurrence(loan)
+      db.recurrences.push(recurrence)
+      loan.recurrence_id = recurrence.id
+    }
+    db.loans.push(loan)
+    return HttpResponse.json(computeLoan(loan), { status: 201 })
+  }),
+  http.patch(apiUrl('/v1/loans/:id'), async ({ params, request }) => {
+    const loan = findLoan(params.id)
+    if (!loan) return notFound('Loan not found')
+    const body = (await request.json()) as UpdateLoanBody
+    const next: StoredLoan = {
+      ...loan,
+      name: body.name ?? loan.name,
+      installment_amount: body.installment_amount ?? loan.installment_amount,
+      installments_total: body.installments_total ?? loan.installments_total,
+      first_due_on: body.first_due_on ?? loan.first_due_on,
+      category_id: body.category_id ?? loan.category_id,
+      account_id: 'account_id' in body ? (body.account_id ?? null) : loan.account_id,
+    }
+    const problem = loanProblem(next)
+    if (problem) return problem
+    Object.assign(loan, next)
+    return HttpResponse.json(computeLoan(loan))
+  }),
+  http.post(apiUrl('/v1/loans/:id/archive'), ({ params }) => {
+    const loan = findLoan(params.id)
+    if (!loan) return notFound('Loan not found')
+    loan.is_archived = true
+    return HttpResponse.json(computeLoan(loan))
+  }),
+  http.delete(apiUrl('/v1/loans/:id'), ({ params }) => {
+    if (!findLoan(params.id)) return notFound('Loan not found')
+    db.loans = db.loans.filter((loan) => loan.id !== Number(params.id))
+    return new HttpResponse(null, { status: 204 })
+  }),
 ]
 
 export const handlers = [
