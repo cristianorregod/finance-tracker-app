@@ -3,6 +3,7 @@ import { useMe } from '@/features/auth/api/queries'
 import { ThemeToggle } from '@/shared/ui/molecules/ThemeToggle'
 import { ToastHost } from '@/shared/ui/molecules/Toast'
 import { AppShell } from '@/shared/ui/organisms/AppShell'
+import { AppSheets } from './AppSheets'
 import { sidebarNav, tabNav } from './navigation'
 
 /** The signed-in frame: navigation, the routed page, and the global toast. */
@@ -22,6 +23,7 @@ export function AppLayout() {
       >
         <Outlet />
       </AppShell>
+      <AppSheets />
       <ToastHost />
     </>
   )

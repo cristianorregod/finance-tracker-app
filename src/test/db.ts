@@ -3,7 +3,7 @@
  * directly. Balances are stored as given (the real API computes them).
  */
 import type { Account, CategoryGroup, ExchangeRate, Transaction } from '@/shared/api/types'
-import { makeAccount } from './fixtures'
+import { makeAccount, makeCategoryTree, makeTransactions } from './fixtures'
 
 export interface MockDb {
   accounts: Account[]
@@ -45,8 +45,8 @@ export function seedAccounts(): Account[] {
 function freshDb(): MockDb {
   return {
     accounts: seedAccounts(),
-    categories: [],
-    transactions: [],
+    categories: makeCategoryTree(),
+    transactions: makeTransactions(),
     rates: [
       { currency: 'USD', date: '2026-11-27', rate: '4050', source: 'manual' },
       { currency: 'USD', date: '2026-11-01', rate: '4120', source: 'trm' },

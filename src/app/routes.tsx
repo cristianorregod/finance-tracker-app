@@ -4,6 +4,8 @@ import { AccountsPage } from '@/features/accounts/ui/AccountsPage'
 import { LoginPage } from '@/features/auth/ui/LoginPage'
 import { RequireAuth } from '@/features/auth/ui/RequireAuth'
 import { MorePage } from '@/features/settings/ui/MorePage'
+import { AccountMovements } from '@/features/transactions/ui/AccountMovements'
+import { MovementsPage } from '@/features/transactions/ui/MovementsPage'
 import { AppLayout } from './AppLayout'
 import { WelcomePage } from './WelcomePage'
 
@@ -19,7 +21,11 @@ export const appRoutes: RouteObject[] = [
     children: [
       { index: true, element: <WelcomePage /> },
       { path: 'cuentas', element: <AccountsPage /> },
-      { path: 'cuentas/:id', element: <AccountDetailPage /> },
+      { path: 'movimientos', element: <MovementsPage /> },
+      {
+        path: 'cuentas/:id',
+        element: <AccountDetailPage renderMovements={(account) => <AccountMovements accountId={account.id} />} />,
+      },
       { path: 'mas', element: <MorePage /> },
     ],
   },
