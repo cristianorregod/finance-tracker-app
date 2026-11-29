@@ -112,6 +112,7 @@
 }
 
 .lineHead > :last-child {
+  flex: none;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   font-size: 15px;

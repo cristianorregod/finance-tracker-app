@@ -77,11 +77,32 @@ describe('budget status texts (recetario 4.1)', () => {
       { category_id: 70, name: 'Regalos y donaciones', parent_id: null, spent: '120000', suggested_amount: '150000' },
     ])
     expect(suggestionLabel(status.unbudgeted.categories[0]!)).toBe('Crear presupuesto de 150 mil')
+    expect(budgetTitle(status)).toBe('Todo dentro del presupuesto')
     expect(spendingByGroup(status, tree).map((segment) => [segment.name, segment.spent])).toEqual([
       ['Vivienda', 230_000_000n],
       ['Alimentación', 30_000_000n],
       ['Regalos y donaciones', 12_000_000n],
     ])
+  })
+})
+
+describe('budget title', () => {
+  beforeEach(seedPaceRecipe)
+
+  it('counts the lines over, or the total over when unbudgeted spending pushes it past the budget', () => {
+    const big = (id: number, categoryId: number, amount: string) =>
+      makeTransaction({
+        id,
+        kind: 'expense',
+        date: '2026-11-29',
+        description: 'Gasto',
+        categoryId,
+        entries: [{ account_id: 4, currency: 'COP', amount: `-${amount}`, amount_base: `-${amount}` }],
+      })
+    db.transactions.push(big(230, 70, '2500000'))
+    expect(budgetTitle(budgetStatus('2026-11-30'))).toBe('Vas $\u00a0200.000 por encima del presupuesto')
+    db.transactions.push(big(231, 32, '500000'))
+    expect(budgetTitle(budgetStatus('2026-11-30'))).toBe('1 presupuesto excedido')
   })
 })
 

@@ -13,11 +13,16 @@ export function overLines(status: Pick<BudgetStatus, 'lines'>): BudgetLineStatus
   return status.lines.filter((line) => line.over_by !== null)
 }
 
-/** Presupuestos headline: how many lines are over, or that everything is within budget. */
+/**
+ * Presupuestos headline: how many lines are over; else, when unbudgeted spending pushes the
+ * total past the budget, by how much; else that everything is within budget.
+ */
 export function budgetTitle(status: BudgetStatus): string {
   if (!status.has_budget) return 'Aún no tienes presupuesto'
   const over = overLines(status).length
-  return over ? plural(over, 'presupuesto excedido', 'presupuestos excedidos') : 'Todo dentro del presupuesto'
+  if (over) return plural(over, 'presupuesto excedido', 'presupuestos excedidos')
+  const excess = m(status.totals.spent) - m(status.totals.budget)
+  return excess > 0n ? `Vas ${formatMoney(excess)} por encima del presupuesto` : 'Todo dentro del presupuesto'
 }
 
 /** "Noviembre · gastado $ 2.600.000 de $ 4.900.000 · faltan 24 días" */
