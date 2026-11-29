@@ -1,0 +1,108 @@
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.figure small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.dots {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.row > i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--bg);
+}
+
+.row > i.paid {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.row > i.next {
+  border: 3px solid var(--blue);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.figures b {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.figures span {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.warning {
+  color: var(--neg);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.check {
+  color: var(--pos);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.note {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.actions {
+  margin-top: 12px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.sheetActions {
+  display: grid;
+  gap: 10px;
+}
+
+.empty {
+  margin-bottom: 16px;
+}

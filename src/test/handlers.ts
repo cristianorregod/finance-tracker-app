@@ -25,6 +25,7 @@ import { apiUrl } from './api'
 import { budgetFor, budgetStatus, categoryName, dailySpending, invalidLines, parentOf, periodOn, saveLines } from './budgets'
 import { db, nextId } from './db'
 import { computeGoal, goalList, type StoredGoal } from './goals'
+import { loanList } from './loans'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
 const unauthorized = () =>
@@ -600,6 +601,12 @@ export const goalHandlers = [
   }),
 ]
 
+export const loanHandlers = [
+  http.get(apiUrl('/v1/loans'), ({ request }) =>
+    HttpResponse.json(loanList(new URL(request.url).searchParams.get('include_archived') === 'true')),
+  ),
+]
+
 export const handlers = [
   ...authHandlers,
   ...accountHandlers,
@@ -610,4 +617,5 @@ export const handlers = [
   ...budgetHandlers,
   ...fundHandlers,
   ...goalHandlers,
+  ...loanHandlers,
 ]

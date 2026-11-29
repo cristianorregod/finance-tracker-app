@@ -120,3 +120,41 @@ export function seedGoalRecipe({ withGoal = true }: { withGoal?: boolean } = {})
     ]
   }
 }
+
+const income = (id: number, date: string, amount: string) =>
+  makeTransaction({
+    id,
+    kind: 'income',
+    date,
+    description: 'Salario',
+    categoryId: 11,
+    entries: [{ account_id: 1, currency: 'COP', amount, amount_base: amount }],
+  })
+
+/**
+ * 4.5 — "Crédito vehículo": 60 installments of 1.200.000 from 5 sep 2024 (Créditos › Vehículo,
+ * paid from Banco A), seen on 29 nov 2026 with November's installment recorded. Income of
+ * 5.000.000 a month in the three months before puts the installments at 24 %.
+ */
+export function seedLoanRecipe({ registered = true }: { registered?: boolean } = {}): void {
+  db.today = '2026-11-29'
+  db.loans = [
+    {
+      id: 70,
+      name: 'Crédito vehículo',
+      installment_amount: '1200000',
+      installments_total: 60,
+      first_due_on: '2024-09-05',
+      category_id: 81,
+      account_id: 1,
+      is_archived: false,
+      recurrence_id: null,
+    },
+  ]
+  db.transactions = [
+    income(501, '2026-08-14', '5000000'),
+    income(502, '2026-09-14', '5000000'),
+    income(503, '2026-10-14', '5000000'),
+    ...(registered ? [expense(504, '2026-11-05', 1, '1200000', 81, 'Cuota crédito vehículo')] : []),
+  ]
+}

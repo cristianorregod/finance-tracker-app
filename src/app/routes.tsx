@@ -5,6 +5,7 @@ import { BudgetsPage } from '@/features/budgets/ui/BudgetsPage'
 import { CategoriesPage } from '@/features/categories/ui/CategoriesPage'
 import { DashboardPage } from '@/features/dashboard/ui/DashboardPage'
 import { GoalsPage } from '@/features/goals/ui/GoalsPage'
+import { LoansPage } from '@/features/loans/ui/LoansPage'
 import { ApiKeysPage } from '@/features/integrations/ui/ApiKeysPage'
 import { ShortcutsGuidePage } from '@/features/integrations/ui/ShortcutsGuidePage'
 import { MorePage } from '@/features/settings/ui/MorePage'
@@ -30,6 +31,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'cuentas/:id', element: <AccountDetailRoute /> },
       { path: 'presupuestos', element: <BudgetsPage /> },
       { path: 'metas', element: <GoalsPage /> },
+      { path: 'creditos', element: <LoansPage /> },
       { path: 'mas', element: <MorePage items={moreNav} /> },
       { path: 'ajustes', element: <SettingsPage /> },
       { path: 'ajustes/categorias', element: <CategoriesPage /> },

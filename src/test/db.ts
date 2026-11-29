@@ -15,6 +15,7 @@ import type {
 } from '@/shared/api/types'
 import { makeAccount, makeApiKey, makeCategoryTree, makeTransactions } from './fixtures'
 import type { StoredGoal } from './goals'
+import type { StoredLoan } from './loans'
 
 /** A budget period with lines of its own (periods without a row inherit). */
 export interface SavedPeriod {
@@ -38,6 +39,7 @@ export interface MockDb {
   /** Rows of GET /v1/reports/card-statements (seeded; the API computes them). */
   cardStatements: CardStatement[]
   goals: StoredGoal[]
+  loans: StoredLoan[]
   nextId: number
 }
 
@@ -103,6 +105,7 @@ function freshDb(): MockDb {
       },
     ],
     goals: [],
+    loans: [],
     nextId: 100,
   }
 }
