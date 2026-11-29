@@ -58,7 +58,7 @@ describe('login', () => {
   })
 
   it('signs out and forgets the refresh token', async () => {
-    const { user, router } = renderApp({ route: '/' })
+    const { user, router } = renderApp({ route: '/mas' })
     await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
 
     expect(await screen.findByRole('heading', { name: 'Inicia sesión' })).toBeInTheDocument()
