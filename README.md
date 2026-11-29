@@ -1,115 +1,83 @@
 # Finance Tracker App
 
-A personal finance management SPA built with React and Vite. Track accounts, budgets, and transactions with visual charts and a clean dashboard.
+Mobile-first web app (installable PWA) for day-to-day personal finances: quick capture of
+movements, accounts and credit cards, net worth and monthly spending. It is the frontend of
+`finance-tracker-api`, the companion FastAPI ledger where balances and reports are computed
+server-side.
 
-![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react) ![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite) ![TailwindCSS](https://img.shields.io/badge/Tailwind-3.4-38BDF8?logo=tailwindcss)
+The UI is in Spanish (Colombia); code, comments and docs are in English.
 
----
+## Quick path
 
-## Features
+Requires Node 24+ and pnpm (the version is pinned in `package.json`).
 
-- **Dashboard** — Monthly income vs. expenses chart and expense-by-category chart, recent transactions summary, budget overview
-- **Accounts** — Create, view details, and edit bank accounts and wallets. Tracks current balance, income, expenses, and transfers per account
-- **Budgets** — Create and edit budgets with spending progress tracking and remaining balance indicators
-- **Transactions** — Create, list, and edit transactions (income, expense, savings, transfer) with filtering by period
-- **Authentication** — JWT-based login with automatic session expiry detection. Expired tokens are caught on startup before any API call is made
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | React 18 + Vite 6 (SWC) |
-| State | Redux Toolkit + React Query v3 |
-| Styling | Tailwind CSS + Material Tailwind |
-| Forms | React Hook Form |
-| Charts | ApexCharts |
-| Notifications | Sonner |
-| Routing | React Router v7 |
-| Package manager | pnpm |
-
----
-
-## Prerequisites
-
-- Node.js 18+
-- pnpm
-- The [backend API](https://github.com/cristianorregod/finance-tracker-api) running and accessible
-
----
-
-## Getting Started
-
-**1. Install dependencies**
 ```bash
 pnpm install
+pnpm dev            # http://localhost:5173, talks to the API at http://localhost:8000
 ```
 
-**2. Configure environment**
-```bash
-cp .env.example .env
-```
+Run the API locally first (see its README). In development the API allows
+`http://localhost:5173` through CORS by default.
 
-Edit `.env` and set your backend URL:
-```env
-VITE_API_URL=http://127.0.0.1:8000
-```
+## Configuration
 
-**3. Start the dev server**
-```bash
-pnpm dev
-```
+| Variable | Default | Notes |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8000` | Base URL of the API, read at build time |
 
-The app will be available at `http://localhost:5173`. The backend API must be running at the configured `VITE_API_URL`.
+## Commands
 
----
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Vite dev server with hot reload |
+| `pnpm build` | Production build in `dist/` |
+| `pnpm preview` | Serve the production build locally |
+| `pnpm lint` | ESLint (typescript-eslint, react-hooks) |
+| `pnpm typecheck` | `tsc --noEmit` for the app and the Vite config |
+| `pnpm test` | Vitest in watch mode (`pnpm test --run` for a single run) |
 
-## Available Scripts
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every push to `main`
+and on pull requests.
 
-```bash
-pnpm dev        # Start development server with HMR
-pnpm build      # Build for production → /dist
-pnpm preview    # Serve the production build locally
-pnpm lint       # Run ESLint
-```
+## Stack
 
----
+- **React 19 + TypeScript (strict)**, built with **Vite**.
+- **React Router 7** (library mode) with real URLs.
+- **TanStack Query v5** for all server state. There is no global client store.
+- **Plain CSS**: design tokens in `src/shared/ui/tokens.css` and one CSS Module per component.
+  Figtree is self-hosted through `@fontsource-variable/figtree`. Charts are small SVG components.
+- **Vitest + Testing Library + MSW** for unit and component tests.
 
-## Project Structure
+## Architecture
+
+Screaming feature folders: the top level says what the app does.
 
 ```
 src/
-├── modules/          # Feature modules (each has api/ slice/ hooks/ ui/)
-│   ├── accounts/
-│   ├── budgets/
-│   ├── transactions/
-│   ├── dashboard/
-│   └── login/
-├── shared/
-│   ├── api/          # apiFetch wrapper (auth token injection, 401 handling)
-│   ├── components/   # Reusable UI components
-│   ├── containers/   # Layout, Sidebar, ProtectedRoutes
-│   ├── helpers/      # Utilities (currency, date, constants, token validation)
-│   └── services/     # Chart and account service logic
-├── routes/           # AppRouter
-└── store/            # Redux store setup
+  app/            App root, providers and router
+  features/       One folder per feature (added as each one lands)
+  shared/
+    ui/           Tokens, global styles and the shared atomic UI
+    lib/          Framework-free helpers
+  test/           Test setup, MSW server and fixtures
 ```
 
----
+Rules that keep it predictable:
+
+- **Each feature has `api/`, `model/` and `ui/`.** `api/` holds the TanStack Query hooks,
+  `model/` holds pure logic and types (no React, easy to unit-test), `ui/` holds components.
+- **Container-presentational.** Route containers fetch data with the query hooks and pass
+  plain props to presentational components.
+- **Features do not reach into each other's internals.** Shared building blocks live in
+  `src/shared`.
+
+## Money and dates
+
+- Amounts travel as decimal strings (`"45000"`, `"12.50"`). The app converts them to integer
+  minor units and never adds floats.
+- Dates are plain `YYYY-MM-DD` strings in the `America/Bogota` time zone. Never parse them
+  with `new Date('YYYY-MM-DD')`, which reads them as UTC midnight and shifts the day.
 
 ## Deployment
 
-The app is configured for deployment on **Vercel**. The `vercel.json` rewrites all routes to `index.html` for client-side routing to work correctly.
-
-```bash
-pnpm build   # generates /dist
-```
-
-Deploy the `/dist` folder or connect the repository directly to Vercel. Set the `VITE_API_URL` environment variable in the Vercel project settings pointing to your production backend.
-
----
-
-## Currency
-
-All monetary values are displayed in **Colombian Pesos (COP)** using `Intl.NumberFormat` with the `es-CO` locale.
+`vercel.json` rewrites every path to `index.html` so client-side routes work on reload.

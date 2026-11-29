@@ -1,113 +1,53 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude Code when working in this repository.
 
-## Project Overview
+## What this is
 
-**Finance Tracker App** is a single-package React frontend application for tracking personal finances. It's a Vite-based SPA that connects to a Python backend API (running on localhost:8000 by default).
+The frontend of a personal finance tracker: a React 19 + TypeScript SPA (installable PWA)
+built with Vite. It talks to `finance-tracker-api` (FastAPI, `/v1`), which owns every
+balance and report. Read `README.md` first.
 
-- **Type**: Frontend web application (SPA)
-- **Framework**: React 18.3 with Vite 6
-- **State Management**: Redux Toolkit + React Query
-- **Styling**: Tailwind CSS with Material Tailwind components
-- **Auth**: Token-based (Bearer token stored in localStorage)
-- **Package Manager**: pnpm
-
-## Essential Commands
+## Commands
 
 ```bash
-pnpm dev             # Start Vite dev server (hot reload) → http://localhost:5173
-pnpm build           # Build production bundle to /dist
-pnpm preview         # Preview production build locally
-pnpm lint            # Run ESLint
+pnpm dev                 # http://localhost:5173 (API expected at http://localhost:8000)
+pnpm lint                # ESLint flat config
+pnpm typecheck           # tsc --noEmit (app + Vite config)
+pnpm test --run          # Vitest, single run
+pnpm build               # production build
 ```
 
-## Architecture Overview
+Before every commit run `pnpm lint && pnpm typecheck && pnpm test --run && pnpm build`.
 
-### Directory Structure
+## Architecture rules
 
-```
-src/
-├── modules/          # Feature-based modules (self-contained business domains)
-│   ├── dashboard/    # Dashboard/home page, auth state, initial data fetching
-│   ├── accounts/     # Account management (CRUD, listing, details)
-│   ├── budgets/      # Budget tracking and visualization
-│   ├── transactions/ # Transaction management
-│   └── login/        # Authentication (login form and API calls)
-├── shared/           # Shared across modules
-│   ├── components/   # Reusable UI components (Card, Dialog, Chart, etc.)
-│   ├── containers/   # Layout wrappers (Layout, Sidebar, ProtectedRoutes, MobileMenu)
-│   ├── services/     # Business logic helpers (chart generation, account service)
-│   ├── helpers/      # Utility functions (date, currency, constants)
-│   ├── hooks/        # Custom React hooks (useIsMobile)
-│   └── api/          # HTTP fetch layer (apiFetch wrapper)
-├── routes/           # Router configuration (AppRouter.jsx)
-├── store/            # Redux store setup
-├── assets/           # Static assets
-└── index.css         # Global styles (Tailwind imports)
-```
+- **Feature folders** under `src/features/<feature>/` with `api/` (TanStack Query hooks),
+  `model/` (pure TypeScript: logic, types, no React) and `ui/` (components).
+- **Container-presentational.** Route containers call the query hooks; presentational
+  components only receive props and render.
+- **Shared code** lives in `src/shared`: `ui/` for tokens and atomic UI, `lib/` for
+  framework-free helpers.
+- **Server state only in TanStack Query.** Do not add Redux or another global store.
+  Small client-only state (theme, last used account) uses `localStorage` behind a helper.
+- **Styling** is plain CSS: tokens in `src/shared/ui/tokens.css`, one `*.module.css` per
+  component. No Tailwind, no component libraries. Keep the prototype's visual language:
+  metro-map lines per category group, Figtree, `light-dark()` tokens.
 
-### State Management
+## Domain rules that are easy to get wrong
 
-**Redux Toolkit** manages application state with four main slices:
-- `dashboard`: Auth state (isAuthenticated, user, token), UI loading/error flags, categories, dialog state
-- `accounts`: List of accounts, selected account, view mode (list/selected/new), account details
-- `budgets`: Budget data
-- `transactions`: Transaction list, view state
+- **Money**: the API sends and receives decimal strings. Convert to integer minor units
+  (`bigint`) before any arithmetic. Never add or subtract floats.
+- **Dates**: plain `YYYY-MM-DD` strings in `America/Bogota`. Never call
+  `new Date('YYYY-MM-DD')`; it parses as UTC and shifts the day.
+- **Balances are computed server-side.** Never derive an account balance on the client.
 
-**Key middleware**: `localStorageMiddleware` persists auth state to localStorage.
+## Language
 
-**React Query v3** (`react-query`, not `@tanstack/react-query`) handles server state for async operations (not Redux).
+Code, identifiers, comments, commits and docs are in English. All user-facing copy is in
+Spanish (Colombia). Commits follow Conventional Commits.
 
-### API Layer
+## Data hygiene
 
-**apiFetch** (`src/shared/api/apiFetch.js`) is the central HTTP wrapper:
-- Automatically injects Bearer token from localStorage
-- Reads `VITE_API_URL` from environment variables (defaults to http://127.0.0.1:8000)
-- On 401/403: dispatches logout action and redirects to /login
-- Returns parsed JSON response or throws error object with `{ status, statusText, data }`
-
-Module-level API files expose methods (e.g., `AccountApi.get()`, `AccountApi.create()`).
-
-### Routing
-
-- **Router**: React Router v7 with BrowserRouter
-- **Protected Routes**: ProtectedRoute component checks Redux `dashboard.auth.isAuthenticated`
-- **Layout**: Layout wrapper with Sidebar (desktop) + MobileMenu (mobile)
-- **Main Routes**:
-  - `/login` - Public login page
-  - `/` - Protected dashboard/home (displays charts, budgets)
-  - `/accounts` - Account list and details
-  - `/budgets` - Budget view
-  - `/transactions` - Transaction list
-
-### Module Pattern
-
-Each feature module follows this structure:
-- **api/**: API methods (e.g., `getById()`, `create()`)
-- **slice/**: Redux Toolkit slice (reducers and actions)
-- **hooks/**: Custom hooks that orchestrate API calls + Redux dispatch (error handling, loading states)
-- **ui/**: React components (views and sub-components)
-- **utils/**: Module-specific utilities (optional)
-
-**Example**: `useAccount()` hook calls `AccountApi.get()`, dispatches `setAccounts()`, manages loading/error states, and shows toast notifications.
-
-### Key UI Patterns
-
-- **Toast Notifications**: `sonner` library (`import { toast } from 'sonner'`)
-- **Loading State**: Global `isLoading` from Redux; Loader component shown in Layout
-- **Charts**: ApexCharts with factory helpers (`chartFactory.js`) for monthly income/expense and expense-by-category
-- **Icons**: Heroicons React library
-- **Form Handling**: React Hook Form (see CurrencyField, DefaultInput, SelectField components)
-
-### Configuration Files
-
-- **vite.config.js**: Defines path aliases (@/modules, @components, etc.) matching jsconfig.json
-- **jsconfig.json**: TypeScript-style path mapping for IDE support
-- **tailwind.config.js**: Custom color theme (lemon green palette), Material Tailwind integration
-- **eslint.config.js**: ESLint flat config (React/JSX rules, React Hooks rules)
-- **.env** / **.env.example**: `VITE_API_URL` (backend API URL)
-
-## Development Setup
-
-A Python backend API must be running at `VITE_API_URL` (defaults to `http://127.0.0.1:8000`). Configure via `.env` file.
+The repository is public. Use generic sample data only (`dev@example.com`, "Banco A",
+"Tarjeta Visa"). Never commit `.env` files, real names or real balances.
