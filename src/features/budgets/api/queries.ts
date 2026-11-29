@@ -1,7 +1,8 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import { unwrap } from '@/shared/api/errors'
-import { queryKeys } from '@/shared/api/query-keys'
+import { invalidatePlanning, queryKeys } from '@/shared/api/query-keys'
+import type { BudgetLineBody, PutBudgetLineBody } from '@/shared/api/types'
 
 /** The budget of the period containing `on` (today when absent), as of that day. */
 export const budgetStatusQuery = (on?: string) =>
@@ -12,4 +13,42 @@ export const budgetStatusQuery = (on?: string) =>
 
 export function useBudgetStatus(on?: string) {
   return useQuery(budgetStatusQuery(on))
+}
+
+/** "Guardar montos": replace every line of a period (saving it when it was inherited). */
+export function useReplaceBudgetLines() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ startsOn, lines }: { startsOn: string; lines: BudgetLineBody[] }) =>
+      unwrap(api.PUT('/v1/budgets/{starts_on}/lines', { params: { path: { starts_on: startsOn } }, body: { lines } })),
+    onSuccess: () => invalidatePlanning(queryClient),
+  })
+}
+
+/** Create or change one line of a period. */
+export function usePutBudgetLine() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ startsOn, categoryId, body }: { startsOn: string; categoryId: number; body: PutBudgetLineBody }) =>
+      unwrap(
+        api.PUT('/v1/budgets/{starts_on}/lines/{category_id}', {
+          params: { path: { starts_on: startsOn, category_id: categoryId } },
+          body,
+        }),
+      ),
+    onSuccess: () => invalidatePlanning(queryClient),
+  })
+}
+
+export function useDeleteBudgetLine() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ startsOn, categoryId }: { startsOn: string; categoryId: number }) =>
+      unwrap(
+        api.DELETE('/v1/budgets/{starts_on}/lines/{category_id}', {
+          params: { path: { starts_on: startsOn, category_id: categoryId } },
+        }),
+      ),
+    onSuccess: () => invalidatePlanning(queryClient),
+  })
 }

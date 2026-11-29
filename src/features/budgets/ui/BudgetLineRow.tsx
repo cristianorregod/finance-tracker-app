@@ -3,7 +3,10 @@ import type { BudgetLineStatus } from '@/shared/api/types'
 import { cx } from '@/shared/lib/cx'
 import { BASE_CURRENCY, formatMoney, formatShort, toMinor } from '@/shared/lib/money'
 import { Icon } from '@/shared/ui/atoms/Icon'
+import { Input } from '@/shared/ui/atoms/Input'
+import { SegmentedControl } from '@/shared/ui/molecules/SegmentedControl'
 import { carryText, fundText, overText, paceRatio, spentRatio } from '../model/budget'
+import type { LineDraft } from '../model/draft'
 import styles from './Budgets.module.css'
 
 const m = (value: string) => toMinor(value, BASE_CURRENCY)
@@ -66,6 +69,58 @@ export function BudgetLineRow({ line, label, color, onOpen }: BudgetLineRowProps
         </p>
       ) : null}
       {carry ? <p className={styles.lineNote}>{carry}</p> : null}
+    </div>
+  )
+}
+
+const BEHAVIORS = [
+  { value: 'fixed', label: 'Fijo' },
+  { value: 'variable', label: 'Variable' },
+] as const
+
+interface LineEditorProps {
+  row: LineDraft
+  label: string
+  error?: string
+  onChange: (row: LineDraft) => void
+}
+
+/** A line in "Editar montos": amount, fixed or variable, and rollover. */
+export function LineEditor({ row, label, error, onChange }: LineEditorProps) {
+  return (
+    <div className={styles.line}>
+      <div className={styles.lineHead}>
+        <b>{label}</b>
+        <Input
+          className={styles.amountInput}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="0"
+          value={row.amount}
+          aria-label={`Monto de ${label}`}
+          aria-invalid={error ? true : undefined}
+          onChange={(event) => onChange({ ...row, amount: event.target.value })}
+        />
+      </div>
+      <div className={styles.editRow}>
+        <SegmentedControl
+          compact
+          label={`Tipo de ${label}`}
+          options={BEHAVIORS}
+          value={row.behavior}
+          onChange={(behavior) => onChange({ ...row, behavior })}
+        />
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={row.rollover}
+            aria-label={`Arrastre de ${label}`}
+            onChange={(event) => onChange({ ...row, rollover: event.target.checked })}
+          />
+          Arrastre
+        </label>
+      </div>
+      {error ? <p className={styles.rowError}>{error}</p> : null}
     </div>
   )
 }

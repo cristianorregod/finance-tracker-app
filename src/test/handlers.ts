@@ -1,12 +1,15 @@
 import { http, HttpResponse } from 'msw'
 import type {
   Account,
+  BudgetLine,
+  BudgetLineBody,
   CategorizedTransactionBody,
   CreateApiKeyBody,
   CreateAccountBody,
   CreateCategoryBody,
   Entry,
   NetWorth,
+  PutBudgetLineBody,
   Transaction,
   TransferBody,
   UpdateAccountBody,
@@ -16,7 +19,7 @@ import type {
 import { BASE_CURRENCY, toDecimalString, toMinor } from '@/shared/lib/money'
 import { normalizeText } from '@/shared/lib/text'
 import { apiUrl } from './api'
-import { budgetStatus, dailySpending } from './budgets'
+import { budgetFor, budgetStatus, dailySpending, invalidLines, periodOn, saveLines } from './budgets'
 import { db, nextId } from './db'
 import { makeAccount, makeApiKey, makeTransaction, sampleUser, tokenPair } from './fixtures'
 
@@ -25,6 +28,12 @@ const unauthorized = () =>
 
 export const notFound = (message = 'Not found') =>
   HttpResponse.json({ error: { code: 'not_found', message } }, { status: 404 })
+
+export const invalid = (message: string) =>
+  HttpResponse.json({ error: { code: 'validation_error', message } }, { status: 422 })
+
+export const conflict = (message: string) =>
+  HttpResponse.json({ error: { code: 'conflict', message } }, { status: 409 })
 
 export const authHandlers = [
   http.post(apiUrl('/v1/auth/login'), async ({ request }) => {
@@ -383,7 +392,61 @@ export const apiKeyHandlers = [
   }),
 ]
 
+/** The period that starts on `startsOn`, or a 422 response when it is not a period start. */
+function periodStarting(startsOn: string) {
+  const period = periodOn(startsOn)
+  return period.starts_on === startsOn ? period : null
+}
+
+const notPeriodStart = (startsOn: string) =>
+  invalid(`${startsOn} is not the start of a budget period; the period containing it starts on ${periodOn(startsOn).starts_on}`)
+
 export const budgetHandlers = [
+  http.put(apiUrl('/v1/budgets/:startsOn/lines'), async ({ params, request }) => {
+    const startsOn = String(params.startsOn)
+    const period = periodStarting(startsOn)
+    if (!period) return notPeriodStart(startsOn)
+    const body = (await request.json()) as { lines: BudgetLineBody[] }
+    const lines: BudgetLine[] = body.lines.map((line) => ({
+      category_id: line.category_id,
+      amount: line.amount,
+      behavior: line.behavior ?? 'variable',
+      rollover: line.rollover ?? false,
+    }))
+    const problem = invalidLines(lines)
+    return problem ? invalid(problem) : HttpResponse.json(saveLines(period, lines))
+  }),
+  http.put(apiUrl('/v1/budgets/:startsOn/lines/:categoryId'), async ({ params, request }) => {
+    const startsOn = String(params.startsOn)
+    const period = periodStarting(startsOn)
+    if (!period) return notPeriodStart(startsOn)
+    const categoryId = Number(params.categoryId)
+    const body = (await request.json()) as PutBudgetLineBody
+    const current = budgetFor(period).lines
+    const existing = current.find((line) => line.category_id === categoryId)
+    const line: BudgetLine = {
+      category_id: categoryId,
+      amount: body.amount,
+      behavior: body.behavior ?? existing?.behavior ?? 'variable',
+      rollover: body.rollover ?? existing?.rollover ?? false,
+    }
+    const lines = existing ? current.map((item) => (item === existing ? line : item)) : [...current, line]
+    const problem = invalidLines(lines)
+    return problem ? invalid(problem) : HttpResponse.json(saveLines(period, lines))
+  }),
+  http.delete(apiUrl('/v1/budgets/:startsOn/lines/:categoryId'), ({ params }) => {
+    const startsOn = String(params.startsOn)
+    const period = periodStarting(startsOn)
+    if (!period) return notPeriodStart(startsOn)
+    const current = budgetFor(period).lines
+    const categoryId = Number(params.categoryId)
+    if (!current.some((line) => line.category_id === categoryId)) return notFound('Budget line not found')
+    saveLines(
+      period,
+      current.filter((line) => line.category_id !== categoryId),
+    )
+    return new HttpResponse(null, { status: 204 })
+  }),
   http.get(apiUrl('/v1/reports/budget-status'), ({ request }) => {
     const on = new URL(request.url).searchParams.get('on') ?? db.today
     return HttpResponse.json(budgetStatus(on))

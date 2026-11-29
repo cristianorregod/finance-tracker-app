@@ -49,6 +49,16 @@ const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   [/group with categories cannot be nested/i, 'Un grupo con categorías no puede quedar dentro de otro.'],
   [/two different accounts/i, 'Elige dos cuentas distintas.'],
   [/at most \d+ active API keys/i, 'Ya tienes el máximo de API keys activas. Revoca una primero.'],
+  // Budgets
+  [/either a group line or lines for its categories/i, 'Un grupo lleva una línea para todo el grupo o líneas por categoría, nunca ambas.'],
+  [/only one line per period/i, 'Cada categoría puede tener una sola línea por periodo.'],
+  [/is not the start of a budget period/i, 'Esa fecha no es el inicio de un periodo de presupuesto.'],
+  [/budget lines need an expense category/i, 'Los presupuestos solo aplican a categorías de gasto.'],
+  [/budget period was just saved/i, 'El periodo se acaba de guardar. Inténtalo de nuevo.'],
+  // Planning, shared
+  [/category .* is archived/i, 'Esa categoría está archivada.'],
+  [/account .* is archived/i, 'Esa cuenta está archivada.'],
+  [/amount must be greater than zero/i, 'El monto debe ser mayor que cero.'],
 ]
 
 const CODE_MESSAGES: Record<string, string> = {

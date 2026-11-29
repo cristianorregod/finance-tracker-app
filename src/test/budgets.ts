@@ -13,6 +13,9 @@ const UNIT = 100n // minor units per peso
 const PACE_TOLERANCE = 1_000n * UNIT
 const SUGGESTION_STEP = 50_000n * UNIT
 
+export const EXCLUSIVE_LINES_MESSAGE =
+  'A group has either a group line or lines for its categories in a period, never both'
+
 export interface PeriodRange {
   starts_on: string
   ends_on: string
@@ -214,4 +217,23 @@ export function budgetStatus(on: string): BudgetStatus {
       planned: money(planned(index + 1)),
     })),
   }
+}
+
+/** Why a set of lines breaks the rules, or null. */
+export function invalidLines(lines: BudgetLine[]): string | null {
+  const ids = new Set(lines.map((line) => line.category_id))
+  if (ids.size !== lines.length) return 'Each category can have only one line per period'
+  for (const line of lines) {
+    const parent = parentOf(line.category_id)
+    if (parent !== null && ids.has(parent)) return EXCLUSIVE_LINES_MESSAGE
+    if (toMinor(line.amount) <= 0n) return 'amount must be greater than zero'
+  }
+  return null
+}
+
+/** Store the lines of the period starting `startsOn` (saving it if it was inherited). */
+export function saveLines(period: PeriodRange & { saved?: SavedPeriod }, lines: BudgetLine[]) {
+  if (period.saved) period.saved.lines = lines
+  else db.budgetPeriods.push({ starts_on: period.starts_on, ends_on: period.ends_on, lines })
+  return { starts_on: period.starts_on, ends_on: period.ends_on, is_saved: true, inherited_from: null, lines }
 }

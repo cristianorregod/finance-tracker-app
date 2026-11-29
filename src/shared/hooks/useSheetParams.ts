@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router'
  * Sheets live in the URL search params (?tx=12, ?nuevo=gasto, ?editar=12…), so they work
  * on any route, survive a reload and close with the back button.
  */
-export const SHEET_PARAMS = ['tx', 'nuevo', 'editar', 'desde', 'hacia', 'monto', 'desc', 'pagar'] as const
+export const SHEET_PARAMS = ['tx', 'nuevo', 'editar', 'desde', 'hacia', 'monto', 'desc', 'pagar', 'linea'] as const
 
 interface SheetState {
   sheet?: boolean
