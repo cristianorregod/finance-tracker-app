@@ -20,8 +20,9 @@ export function UpcomingPage({ onPayCard }: UpcomingPageProps) {
       />
       <UpcomingPayments onPayCard={onPayCard} />
       <p className={styles.note}>
-        Los pagos recurrentes se calculan de sus plantillas y nada queda pendiente en el libro. Las tarjetas muestran
-        el pago estimado de su último extracto.
+        Nada queda pendiente en el libro: “Confirmar” registra el movimiento real con un toque (puedes cambiar el monto
+        y la fecha tocando el nombre), “Es este” lo vincula con uno que ya registraste y “Omitir” lo salta. Las tarjetas
+        muestran el pago estimado de su último extracto.
       </p>
     </>
   )

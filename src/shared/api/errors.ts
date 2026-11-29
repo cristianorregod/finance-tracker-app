@@ -75,6 +75,11 @@ const MESSAGE_TRANSLATIONS: [RegExp, string][] = [
   [/set the account that pays the loan first/i, 'Elige la cuenta que paga el crédito para agregarlo a próximos pagos.'],
   [/account that pays the loan must be in the base currency/i, 'La cuenta que paga el crédito debe estar en pesos.'],
   [/every installment of this loan is already due/i, 'Todas las cuotas de este crédito ya vencieron.'],
+  // Recurrences
+  [/occurrence is already (confirmed|skipped)/i, 'Ese pago ya se registró u omitió.'],
+  [/already belongs to another occurrence/i, 'Ese movimiento ya está vinculado a otro pago.'],
+  [/recurrence cannot be linked to a/i, 'Ese movimiento es de otro tipo.'],
+  [/recurrence has no occurrence on that date/i, 'Ese pago no corresponde a esa fecha.'],
   // Planning, shared
   [/category .* is archived/i, 'Esa categoría está archivada.'],
   [/account .* is archived/i, 'Esa cuenta está archivada.'],

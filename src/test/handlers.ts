@@ -5,6 +5,7 @@ import type {
   BudgetLineBody,
   BudgetSettings,
   CategorizedTransactionBody,
+  ConfirmOccurrenceBody,
   CreateApiKeyBody,
   CreateAccountBody,
   CreateCategoryBody,
@@ -250,6 +251,8 @@ export const ledgerHandlers = [
     if (!transaction) return notFound('Transaction not found')
     const group = new URL(request.url).searchParams.get('delete_group') === 'true' ? transaction.group_id : null
     db.transactions = db.transactions.filter((t) => (group ? t.group_id !== group : t.id !== transaction.id))
+    // The occurrence a movement confirmed goes back to pending (cascade).
+    db.occurrences = db.occurrences.filter((occurrence) => occurrence.transaction_id !== transaction.id)
     return new HttpResponse(null, { status: 204 })
   }),
 ]
@@ -705,6 +708,10 @@ export const loanHandlers = [
 const resolved = (recurrenceId: number, dueOn: string) =>
   db.occurrences.find((occurrence) => occurrence.recurrence_id === recurrenceId && occurrence.due_on === dueOn)
 
+function pendingItem(recurrenceId: number, dueOn: string) {
+  return db.upcoming.find((item) => item.recurrence_id === recurrenceId && item.due_on === dueOn)
+}
+
 export const upcomingHandlers = [
   http.get(apiUrl('/v1/reports/upcoming'), () =>
     HttpResponse.json({
@@ -714,6 +721,53 @@ export const upcomingHandlers = [
       items: db.upcoming.filter((item) => item.type !== 'recurrence' || !resolved(item.recurrence_id ?? 0, item.due_on)),
     }),
   ),
+  http.post(apiUrl('/v1/recurrences/:id/occurrences/:dueOn/confirm'), async ({ params, request }) => {
+    const recurrenceId = Number(params.id)
+    const dueOn = String(params.dueOn)
+    const item = pendingItem(recurrenceId, dueOn)
+    if (!item) return notFound('This recurrence has no occurrence on that date')
+    const existing = resolved(recurrenceId, dueOn)
+    if (existing) return conflict(`This occurrence is already ${existing.status}`)
+    const body = ((await request.json().catch(() => ({}))) ?? {}) as ConfirmOccurrenceBody
+    let transaction: Transaction | undefined
+    if (body.transaction_id) {
+      transaction = db.transactions.find((t) => t.id === body.transaction_id)
+      if (!transaction) return notFound('Transaction not found')
+      if (db.occurrences.some((occurrence) => occurrence.transaction_id === transaction?.id)) {
+        return conflict('This transaction already belongs to another occurrence')
+      }
+    } else {
+      const kind = item.kind ?? 'expense'
+      const amount = body.amount ?? item.amount
+      const description = body.description ?? item.name
+      const occurredOn = body.occurred_on ?? dueOn
+      transaction = createTransaction(
+        kind === 'transfer'
+          ? { kind, from_account_id: item.account_id, to_account_id: item.to_account_id ?? 0, amount, description, occurred_on: occurredOn }
+          : { kind, account_id: item.account_id, category_id: item.category_id ?? 0, amount, description, occurred_on: occurredOn },
+      )
+      Object.assign(transaction, { source: 'recurrence', source_ref: `${recurrenceId}:${dueOn}` })
+    }
+    const occurrence = { recurrence_id: recurrenceId, due_on: dueOn, status: 'confirmed' as const, transaction_id: transaction.id }
+    db.occurrences.push(occurrence)
+    return HttpResponse.json({ ...occurrence, transaction }, { status: 201 })
+  }),
+  http.post(apiUrl('/v1/recurrences/:id/occurrences/:dueOn/skip'), ({ params }) => {
+    const recurrenceId = Number(params.id)
+    const dueOn = String(params.dueOn)
+    if (!pendingItem(recurrenceId, dueOn)) return notFound('This recurrence has no occurrence on that date')
+    const existing = resolved(recurrenceId, dueOn)
+    if (existing) return conflict(`This occurrence is already ${existing.status}`)
+    const occurrence = { recurrence_id: recurrenceId, due_on: dueOn, status: 'skipped' as const, transaction_id: null }
+    db.occurrences.push(occurrence)
+    return HttpResponse.json(occurrence, { status: 201 })
+  }),
+  http.delete(apiUrl('/v1/recurrences/:id/occurrences/:dueOn'), ({ params }) => {
+    const occurrence = resolved(Number(params.id), String(params.dueOn))
+    if (!occurrence) return notFound('This occurrence is not resolved')
+    db.occurrences = db.occurrences.filter((item) => item !== occurrence)
+    return new HttpResponse(null, { status: 204 })
+  }),
 ]
 
 export const handlers = [

@@ -1,6 +1,6 @@
-import type { UpcomingItem } from '@/shared/api/types'
-import { formatDayMonth, formatMonthShort, parseISODate } from '@/shared/lib/dates'
-import { formatMoney, toMinor } from '@/shared/lib/money'
+import type { ConfirmOccurrenceBody, UpcomingItem } from '@/shared/api/types'
+import { formatDayMonth, formatMonthShort, isISODate, parseISODate } from '@/shared/lib/dates'
+import { formatAmountInput, formatMoney, type Minor, parseAmount, toDecimalString, toMinor } from '@/shared/lib/money'
 
 export type RecurrenceItem = UpcomingItem & { type: 'recurrence'; recurrence_id: number }
 
@@ -11,6 +11,11 @@ export function isRecurrence(item: UpcomingItem): item is RecurrenceItem {
 /** "90:2026-11-30": how an occurrence travels in the URL (?pago=). */
 export function occurrenceKey(item: RecurrenceItem): string {
   return `${item.recurrence_id}:${item.due_on}`
+}
+
+export function findOccurrence(items: UpcomingItem[], key: string | null): RecurrenceItem | undefined {
+  if (!key) return undefined
+  return items.filter(isRecurrence).find((item) => occurrenceKey(item) === key)
 }
 
 export interface UpcomingRow {
@@ -67,4 +72,40 @@ export function upcomingSummary(items: UpcomingItem[]): string {
   const parts = [plural(items.length, 'pendiente', 'pendientes')]
   if (overdue) parts.push(plural(overdue, 'atrasado', 'atrasados'))
   return parts.join(' · ')
+}
+
+/** The toast after confirming: "Salario registrado" (or "Arriendo pagado"). */
+export function confirmedMessage(item: Pick<UpcomingItem, 'name' | 'kind'>): string {
+  return item.kind === 'expense' ? `${item.name} pagado` : `${item.name} registrado`
+}
+
+export interface ConfirmFormValues {
+  amount: string
+  date: string
+  description: string
+}
+
+export function confirmForm(item: UpcomingItem): ConfirmFormValues {
+  return { amount: formatAmountInput(toMinor(item.amount, item.currency), item.currency), date: item.due_on, description: '' }
+}
+
+export type ConfirmFormErrors = Partial<Record<keyof ConfirmFormValues, string>>
+
+export function validateConfirmForm(values: ConfirmFormValues, currency: string): ConfirmFormErrors {
+  const errors: ConfirmFormErrors = {}
+  const amount = parseAmount(values.amount, currency)
+  if (amount === null || amount <= 0n) errors.amount = 'Escribe un monto mayor que cero.'
+  if (!isISODate(values.date)) errors.date = 'Elige una fecha.'
+  return errors
+}
+
+/** The confirmation with the amount and date as edited (and a description when typed). */
+export function toConfirmBody(values: ConfirmFormValues, currency: string): ConfirmOccurrenceBody {
+  const amount: Minor = parseAmount(values.amount, currency) ?? 0n
+  const description = values.description.trim()
+  return {
+    amount: toDecimalString(amount, currency),
+    occurred_on: values.date,
+    ...(description ? { description } : {}),
+  }
 }
