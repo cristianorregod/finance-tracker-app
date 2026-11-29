@@ -78,7 +78,8 @@ export function isExpired(key: Pick<ApiKey, 'expires_at'>, now: Date = new Date(
   return key.expires_at !== null && new Date(key.expires_at).getTime() <= now.getTime()
 }
 
+/** Lowercase: it follows the last use in the list ("último uso … · vence …"). */
 export function expiryLabel(key: Pick<ApiKey, 'expires_at'>, now: Date = new Date()): string {
-  if (key.expires_at === null) return 'Sin vencimiento'
-  return isExpired(key, now) ? 'Vencida' : `Vence ${dayOf(key.expires_at)}`
+  if (key.expires_at === null) return 'sin vencimiento'
+  return isExpired(key, now) ? 'vencida' : `vence ${dayOf(key.expires_at)}`
 }

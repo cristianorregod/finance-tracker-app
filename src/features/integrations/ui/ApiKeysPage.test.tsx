@@ -42,9 +42,9 @@ describe('api keys model', () => {
     expect(lastUsedLabel({ last_used_at: null })).toBe('sin uso')
     // 03:00 UTC is still the previous evening in Bogota.
     expect(lastUsedLabel({ last_used_at: '2026-11-29T03:00:00Z' })).toBe('último uso sáb 28 nov 2026')
-    expect(expiryLabel({ expires_at: null }, NOW)).toBe('Sin vencimiento')
-    expect(expiryLabel({ expires_at: '2026-12-28T15:00:00Z' }, NOW)).toBe('Vence lun 28 dic 2026')
-    expect(expiryLabel({ expires_at: '2026-11-01T15:00:00Z' }, NOW)).toBe('Vencida')
+    expect(expiryLabel({ expires_at: null }, NOW)).toBe('sin vencimiento')
+    expect(expiryLabel({ expires_at: '2026-12-28T15:00:00Z' }, NOW)).toBe('vence lun 28 dic 2026')
+    expect(expiryLabel({ expires_at: '2026-11-01T15:00:00Z' }, NOW)).toBe('vencida')
   })
 })
 
@@ -67,10 +67,10 @@ describe('api keys page', () => {
     expect(first).toHaveTextContent('Atajos de iPhone')
     expect(first).toHaveTextContent('Registrar movimientos')
     expect(first).toHaveTextContent('último uso sáb 28 nov 2026')
-    expect(first).toHaveTextContent('Sin vencimiento')
+    expect(first).toHaveTextContent('sin vencimiento')
     expect(first).toHaveTextContent('ftk_ab12cd34_••••••••')
     expect(second).toHaveTextContent('Ver movimientos · Ver reportes')
-    expect(second).toHaveTextContent('sin uso · Vencida')
+    expect(second).toHaveTextContent('sin uso · vencida')
   })
 
   it('creates a key and shows it only once', async () => {
