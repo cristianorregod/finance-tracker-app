@@ -15,7 +15,8 @@ pnpm dev                 # http://localhost:5173 (API expected at http://localho
 pnpm lint                # ESLint flat config
 pnpm typecheck           # tsc --noEmit (app + Vite config)
 pnpm test --run          # Vitest, single run
-pnpm build               # production build
+pnpm build               # production build (with the service worker)
+pnpm gen:api             # regenerate src/shared/api/schema.d.ts after API changes
 ```
 
 Before every commit run `pnpm lint && pnpm typecheck && pnpm test --run && pnpm build`.
@@ -26,8 +27,16 @@ Before every commit run `pnpm lint && pnpm typecheck && pnpm test --run && pnpm 
   `model/` (pure TypeScript: logic, types, no React) and `ui/` (components).
 - **Container-presentational.** Route containers call the query hooks; presentational
   components only receive props and render.
-- **Shared code** lives in `src/shared`: `ui/` for tokens and atomic UI, `lib/` for
-  framework-free helpers.
+- **Shared code** lives in `src/shared`: `api/` (typed client, session, query keys), `ui/`
+  (tokens and atomic UI: atoms, molecules, organisms), `lib/` (framework-free helpers such as
+  money and dates) and `hooks/`.
+- **Cross-feature use** goes through another feature's `api/` hooks, `model/` functions or a
+  named UI export. Connections between features (pay a card from Cuentas, an account's
+  movements, the capture sheet) are wired in `src/app` through props.
+- **Sheets are URL state** (`?tx=`, `?nuevo=`, `?editar=`, `?pagar=`) rendered by
+  `src/app/AppSheets.tsx`; open and close them with `useSheetParams`.
+- **Invalidate with `src/shared/api/query-keys.ts`**: anything that writes a movement calls
+  `invalidateLedger`.
 - **Server state only in TanStack Query.** Do not add Redux or another global store.
   Small client-only state (theme, last used account) uses `localStorage` behind a helper.
 - **Styling** is plain CSS: tokens in `src/shared/ui/tokens.css`, one `*.module.css` per
@@ -41,6 +50,14 @@ Before every commit run `pnpm lint && pnpm typecheck && pnpm test --run && pnpm 
 - **Dates**: plain `YYYY-MM-DD` strings in `America/Bogota`. Never call
   `new Date('YYYY-MM-DD')`; it parses as UTC and shifts the day.
 - **Balances are computed server-side.** Never derive an account balance on the client.
+- **Deletes wait for the undo toast** to expire before calling the API (see
+  `useDeleteWithUndo`); the toast's `onExpire` is where delayed work commits.
+
+## Tests
+
+Vitest + Testing Library + MSW. `src/test/handlers.ts` implements the API over an in-memory
+db (`src/test/db.ts`, reset after each test); `renderApp({ route })` renders the real routes.
+Put pure logic in `model/` and unit-test it; component-test flows through `renderApp`.
 
 ## Language
 
