@@ -245,20 +245,18 @@ export function EntryForm({
           </>
         )}
 
-        <div className={styles.two}>
-          <Field label="Fecha">
-            <Input type="date" value={draft.date} onChange={(event) => set({ date: event.target.value })} />
-          </Field>
-          <Field label="Descripción">
-            <Input
-              value={draft.description}
-              placeholder={transfer ? 'Pago tarjeta' : 'Almuerzo'}
-              maxLength={MAX_DESCRIPTION}
-              autoComplete="off"
-              onChange={(event) => set({ description: event.target.value })}
-            />
-          </Field>
-        </div>
+        <Field label="Fecha">
+          <Input type="date" value={draft.date} onChange={(event) => set({ date: event.target.value })} />
+        </Field>
+        <Field label="Descripción">
+          <Input
+            value={draft.description}
+            placeholder={transfer ? 'Pago tarjeta' : 'Almuerzo'}
+            maxLength={MAX_DESCRIPTION}
+            autoComplete="off"
+            onChange={(event) => set({ description: event.target.value })}
+          />
+        </Field>
 
         {draft.kind === 'expense' && !editing ? (
           <>
