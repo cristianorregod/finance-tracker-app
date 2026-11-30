@@ -489,8 +489,9 @@ export interface paths {
         put?: never;
         /**
          * Create Quick Entry
-         * @description Record a movement from one line of text or an Apple Pay purchase and return a short
-         *     confirmation for Siri. A repeated ``Idempotency-Key`` replays the first response.
+         * @description Record a movement (an expense, an income or, from text, a transfer) from one line of
+         *     text or an Apple Pay purchase and return a short confirmation for Siri. A repeated
+         *     ``Idempotency-Key`` replays the first response.
          */
         post: operations["create_quick_entry_v1_quick_entries_post"];
         delete?: never;
@@ -1870,10 +1871,22 @@ export interface components {
             account_name: string;
             account_match: components["schemas"]["AccountMatch"];
             /** Category Id */
-            category_id: number;
+            category_id: number | null;
             /** Category Name */
-            category_name: string;
-            category_match: components["schemas"]["CategoryMatch"];
+            category_name: string | null;
+            category_match: components["schemas"]["CategoryMatch"] | null;
+            /** To Account Id */
+            to_account_id: number | null;
+            /** To Account Name */
+            to_account_name: string | null;
+            /** To Amount */
+            to_amount: string | null;
+            /** To Currency */
+            to_currency: string | null;
+            /** Amount Estimated */
+            amount_estimated: boolean;
+            /** To Amount Estimated */
+            to_amount_estimated: boolean;
             /** Low Confidence */
             low_confidence: boolean;
         };
@@ -3541,7 +3554,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description No amount, no active account, or a reused Idempotency-Key */
+            /** @description No amount, no active account, unclear transfer accounts, no exchange rate to estimate a transfer, or a reused Idempotency-Key */
             422: {
                 headers: {
                     [name: string]: unknown;

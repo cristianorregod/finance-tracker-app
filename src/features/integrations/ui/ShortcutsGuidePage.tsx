@@ -78,6 +78,10 @@ export function ShortcutsGuidePage() {
               trae el motivo, por ejemplo que no encontró el monto.
             </li>
             <li>Prueba: «Oye Siri, gasto» → «45 mil almuerzo con la visa».</li>
+            <li>
+              También registra transferencias entre tus cuentas: «transferí 20 mil de nómina a ahorros». Entre pesos y
+              dólares di cuánto recibiste («… recibí 480 dólares»); si no lo dices, se estima con la TRM del día.
+            </li>
           </ol>
           <CopyValue label="Campo del cuerpo" value={TEXT_FIELD} />
           <CopyValue label="Clave de la respuesta" value={CONFIRMATION_FIELD} />
