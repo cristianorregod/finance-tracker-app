@@ -171,7 +171,7 @@ describe('quick entry', () => {
   it('prefills a card payment from Cuentas', async () => {
     const writes = recordWrites()
     const { user } = renderApp({ route: '/cuentas' })
-    await user.click(await screen.findByRole('button', { name: 'Pagar tarjeta' }))
+    await user.click(await screen.findByRole('button', { name: 'Pagar Tarjeta Visa' }))
     const sheet = await screen.findByRole('dialog', { name: 'Nuevo movimiento' })
     expect(within(sheet).getByRole('button', { name: 'Transferir' })).toHaveAttribute('aria-pressed', 'true')
     // The estimated amount due of the 20 nov statement, not the whole debt.

@@ -18,6 +18,11 @@ export function fundFigures(item: FundReportItem): FundFigures | null {
   return { available: m(item.available), payable: m(item.payable), overpaid: item.overpaid }
 }
 
+/** What the fund owes the cards is worth showing unless it is exactly zero (an overpaid fund always shows it). */
+export function showsPayable(figures: FundFigures): boolean {
+  return figures.overpaid || figures.payable !== 0n
+}
+
 /** "El fondo pagó $ 50.000 de más a las tarjetas: esa plata ya no está disponible." */
 export function overpaidText(figures: FundFigures): string | null {
   if (!figures.overpaid) return null

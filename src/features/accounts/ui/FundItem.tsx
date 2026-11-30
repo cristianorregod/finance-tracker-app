@@ -1,7 +1,7 @@
 import type { Account, FundReportItem } from '@/shared/api/types'
 import { formatMoney, type Minor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
-import { fundFigures, overpaidText, statementPayables } from '../model/funds'
+import { fundFigures, overpaidText, showsPayable, statementPayables } from '../model/funds'
 import { AccountRow } from './AccountRow'
 import styles from './Accounts.module.css'
 
@@ -19,15 +19,19 @@ export function FundFiguresBlock({ item, onPayCard }: FundFiguresProps) {
   if (!figures) return <p className={styles.panelNote}>Sin categorías: el fondo solo muestra su saldo.</p>
   const warning = overpaidText(figures)
   return (
-    <div className={styles.fundFigures}>
-      <div className={styles.cardFigures}>
-        <span>
-          Disponible <b>{signed(figures.available)}</b>
-        </span>
-        <span>
-          Por pagar a tarjetas <b className={figures.overpaid ? 'neg' : undefined}>{signed(figures.payable)}</b>
-        </span>
-      </div>
+    <div>
+      <dl className={styles.figureList}>
+        <div>
+          <dt>Disponible</dt>
+          <dd>{signed(figures.available)}</dd>
+        </div>
+        {showsPayable(figures) ? (
+          <div>
+            <dt>Por pagar a tarjetas</dt>
+            <dd className={figures.overpaid ? 'neg' : undefined}>{signed(figures.payable)}</dd>
+          </div>
+        ) : null}
+      </dl>
       {warning ? (
         <p className={styles.warning} role="note">
           {warning}

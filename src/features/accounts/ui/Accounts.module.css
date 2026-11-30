@@ -10,12 +10,34 @@
   margin-top: 0;
 }
 
-.grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  align-items: start;
+/*
+ * Masonry-like columns: each panel stacks right under the previous one in its column and the
+ * browser balances the columns (one on phones, up to three on wide screens). Panels are spaced
+ * with a bottom margin, which browsers drop at the end of a column; the last panel has none so the
+ * container ends at the tallest column in every layout.
+ */
+.columns {
+  columns: 3 320px;
+  column-gap: 16px;
   margin-top: 16px;
+}
+
+/* Fewer panels never leave empty columns. */
+.columns:has(> :only-child) {
+  columns: 1;
+}
+
+.columns:has(> :nth-child(2):last-child) {
+  columns: 2 320px;
+}
+
+.columns > * {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+
+.columns > :last-child {
+  margin-bottom: 0;
 }
 
 .card {
@@ -138,8 +160,28 @@
   margin-top: 6px;
 }
 
-.fundFigures .cardFigures {
-  margin-bottom: 4px;
+/* A fund's available and payable: one row per figure, the amounts right-aligned. */
+.figureList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  margin: 8px 0 4px;
+}
+
+.figureList > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.figureList dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .warning {
@@ -177,6 +219,29 @@
   color: var(--mute);
   font-size: 13px;
   margin: 0 0 12px;
+}
+
+/* A card's next payment with the pay button on its right. */
+.cardFoot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+}
+
+.cardFoot > * {
+  grid-column: 1;
+  margin: 0;
+}
+
+.cardFoot > .cardPay {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* The current cycle sits under the button, so it can take the whole width. */
+.cardFoot > .statementCycle {
+  grid-column: 1 / -1;
 }
 
 .column {

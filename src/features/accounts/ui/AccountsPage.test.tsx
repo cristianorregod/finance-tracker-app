@@ -176,6 +176,35 @@ describe('funds', () => {
     expect(headings.slice(0, 4)).toEqual(['Cuentas en pesos', 'Fondos', 'Cuentas en dólares', 'Tarjetas de crédito'])
   })
 
+  it('explains funds and dollar accounts behind info toggles', async () => {
+    addFund()
+    const { user } = renderApp({ route: '/cuentas' })
+    await screen.findByRole('heading', { name: /^Patrimonio/ })
+
+    const funds = sectionTitled('Fondos')
+    const toggle = within(funds).getByRole('button', { name: 'Qué es un fondo' })
+    const note = within(funds).getByText(/^Dinero apartado para un fin/)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(note).not.toBeVisible()
+    const region = document.getElementById(toggle.getAttribute('aria-controls')!)
+    expect(region).toContainElement(note)
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(note).toBeVisible()
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(note).not.toBeVisible()
+
+    const dollars = sectionTitled('Cuentas en dólares')
+    const dollarsToggle = within(dollars).getByRole('button', { name: 'Sobre las cuentas en dólares' })
+    const dollarsNote = within(dollars).getByText(/^Los rendimientos se registran como ingresos en USD/)
+    expect(dollarsNote).not.toBeVisible()
+    await user.click(dollarsToggle)
+    expect(dollarsToggle).toHaveAttribute('aria-expanded', 'true')
+    expect(dollarsNote).toBeVisible()
+  })
+
   it('creates a fund from the account form', async () => {
     let body: CreateAccountBody | undefined
     server.use(

@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import type { CardStatement, FundReportItem } from '@/shared/api/types'
 import { makeAccount, makeCategoryTree } from '@/test/fixtures'
 import { cardPaymentAmount, statementView } from './cards'
-import { coveredNames, fundFigures, linkChoices, overpaidText, statementPayables, statementPayableText } from './funds'
+import {
+  coveredNames,
+  fundFigures,
+  linkChoices,
+  overpaidText,
+  showsPayable,
+  statementPayables,
+  statementPayableText,
+} from './funds'
 
 /** "Fondo de mercado" at step 4 of recetario 4.2. */
 const fund: FundReportItem = {
@@ -29,6 +37,13 @@ describe('funds', () => {
     const [visa] = statementPayables(fund)
     expect(visa).toMatchObject({ amount: 55_000_000n, label: 'Extracto del 20 nov' })
     expect(statementPayableText(visa!)).toBe('Tarjeta Visa · por pagar del extracto $ 550.000')
+  })
+
+  it('hides a zero payable unless the fund overpaid', () => {
+    expect(showsPayable(fundFigures(fund)!)).toBe(true)
+    expect(showsPayable(fundFigures({ ...fund, payable: '0' })!)).toBe(false)
+    expect(showsPayable(fundFigures({ ...fund, payable: '0', overpaid: true })!)).toBe(true)
+    expect(showsPayable(fundFigures({ ...fund, payable: '-50000', overpaid: true })!)).toBe(true)
   })
 
   it('shows only the balance of a fund without links', () => {
