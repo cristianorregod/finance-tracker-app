@@ -3,7 +3,7 @@ import { Link, type LinkProps } from 'react-router'
 import { cx } from '@/shared/lib/cx'
 import styles from './Panel.module.css'
 
-interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   title?: ReactNode
   /** Right side of the header: a link, a figure or buttons. */
   aside?: ReactNode

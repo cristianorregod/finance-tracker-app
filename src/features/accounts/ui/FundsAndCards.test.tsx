@@ -20,8 +20,8 @@ describe('funds and card statements', () => {
 
     await screen.findByRole('heading', { name: /^Patrimonio/ })
     const funds = sectionTitled('Fondos')
-    expect((await within(funds).findByText('$ 250.000')).parentElement).toHaveTextContent('Disponible $ 250.000')
-    expect(within(funds).getByText('$ 750.000').parentElement).toHaveTextContent('Por pagar a tarjetas $ 750.000')
+    expect((await within(funds).findByText('Disponible')).nextSibling).toHaveTextContent('$ 250.000')
+    expect(within(funds).getByText('Por pagar a tarjetas').nextSibling).toHaveTextContent('$ 750.000')
     expect(within(funds).getByText('$ 550.000')).toBeInTheDocument()
     expect(within(funds).getByText('Extracto del 20 nov')).toBeInTheDocument()
 
@@ -31,11 +31,23 @@ describe('funds and card statements', () => {
     expect(within(cards).getByText('Ciclo en curso $ 200.000 desde el corte del 20 nov')).toBeInTheDocument()
   })
 
+  it('hides what a fund owes the cards when it is zero', async () => {
+    seedFundRecipe()
+    Object.assign(db.funds[0]!, { payable: '0', overpaid: false, cards: [] })
+    renderApp({ route: '/cuentas' })
+
+    await screen.findByRole('heading', { name: /^Patrimonio/ })
+    const funds = sectionTitled('Fondos')
+    expect((await within(funds).findByText('Disponible')).nextSibling).toHaveTextContent('$ 250.000')
+    expect(within(funds).queryByText('Por pagar a tarjetas')).not.toBeInTheDocument()
+  })
+
   it('warns when a fund paid the cards more than it spent', async () => {
     seedFundRecipe()
     Object.assign(db.funds[0]!, { payable: '-50000', overpaid: true, cards: [] })
     renderApp({ route: '/cuentas' })
     expect(await screen.findByRole('note')).toHaveTextContent('El fondo pagó $ 50.000 de más a las tarjetas')
+    expect(screen.getByText('Por pagar a tarjetas').nextSibling).toHaveTextContent('−$ 50.000')
   })
 
   it('pays a card statement from the fund with the fund’s share', async () => {
@@ -47,6 +59,53 @@ describe('funds and card statements', () => {
     expect(await within(sheet).findByRole('textbox', { name: 'Monto' })).toHaveValue('550.000')
     expect(within(sheet).getByLabelText('Desde')).toHaveValue(String(FUND_ID))
     expect(within(sheet).getByLabelText('Hacia')).toHaveValue('4')
+  })
+
+  it('offers to pay a card only while it owes something', async () => {
+    db.accounts.push(
+      makeAccount({
+        id: 7,
+        name: 'Tarjeta Amex',
+        type: 'credit_card',
+        kind: 'liability',
+        credit_limit: '6000000',
+        statement_day: 15,
+        payment_due_day: 30,
+        balance: '0',
+        balance_base: '0',
+        available_credit: '6000000',
+      }),
+    )
+    db.cardStatements.push({
+      ...db.cardStatements[0]!,
+      account_id: 7,
+      name: 'Tarjeta Amex',
+      statement_day: 15,
+      payment_due_day: 30,
+      balance: '0',
+      statement_on: '2026-11-15',
+      statement_balance: '0',
+      amount_due: '0',
+      due_on: '2026-11-30',
+      current_cycle: '0',
+    })
+    renderApp({ route: '/cuentas' })
+
+    await screen.findByRole('heading', { name: /^Patrimonio/ })
+    const cards = sectionTitled('Tarjetas de crédito')
+    expect(await within(cards).findByText('Extracto del 15 nov pagado')).toBeInTheDocument()
+    expect(within(cards).queryByRole('button', { name: 'Pagar Tarjeta Amex' })).not.toBeInTheDocument()
+    expect(within(cards).getByRole('button', { name: 'Pagar Tarjeta Visa' })).toHaveTextContent('Pagar')
+  })
+
+  it('keeps the pay button while a card owes purchases after a paid statement', async () => {
+    Object.assign(db.cardStatements[0]!, { amount_due: '0', payments_since_statement: '1610000' })
+    renderApp({ route: '/cuentas' })
+
+    await screen.findByRole('heading', { name: /^Patrimonio/ })
+    const cards = sectionTitled('Tarjetas de crédito')
+    expect(await within(cards).findByText('Extracto del 20 nov pagado')).toBeInTheDocument()
+    expect(within(cards).getByRole('button', { name: 'Pagar Tarjeta Visa' })).toBeInTheDocument()
   })
 
   it('shows a card’s estimated statement in its detail', async () => {

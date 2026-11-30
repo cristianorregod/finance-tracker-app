@@ -4,6 +4,7 @@ import { formatDay } from '@/shared/lib/dates'
 import { BASE_CURRENCY, formatMoney, toMinor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
 import { Icon } from '@/shared/ui/atoms/Icon'
+import { InfoPanel } from '@/shared/ui/molecules/InfoPanel'
 import { RowList } from '@/shared/ui/molecules/ListRow'
 import { PageHeader } from '@/shared/ui/molecules/PageHeader'
 import { EmptyState, Panel } from '@/shared/ui/molecules/Panel'
@@ -89,7 +90,7 @@ export function AccountsView({
               <NetWorthBars netWorth={netWorth} accounts={[...accounts, ...archived]} />
             </Panel>
           ) : null}
-          <div className={styles.grid}>
+          <div className={styles.columns}>
             {local.length ? (
               <Panel title="Cuentas en pesos">
                 <RowList>
@@ -100,7 +101,7 @@ export function AccountsView({
               </Panel>
             ) : null}
             {fundAccounts.length ? (
-              <Panel
+              <InfoPanel
                 title={
                   <h2 className={styles.groupTitle}>
                     <span className={styles.fundIcon}>
@@ -109,28 +110,32 @@ export function AccountsView({
                     Fondos
                   </h2>
                 }
+                infoLabel="Qué es un fondo"
+                info={
+                  <p>
+                    Dinero apartado para un fin. El disponible descuenta lo gastado en sus categorías con cualquier
+                    cuenta; “por pagar” es lo que el fondo aún debe transferir a las tarjetas. Los rendimientos se
+                    ajustan con “Conciliar saldo”.
+                  </p>
+                }
               >
                 {fundAccounts.map((account) => (
                   <FundItem key={account.id} account={account} item={fundById.get(account.id)} onPayCard={onPayCard} />
                 ))}
-                <p className={styles.panelNote}>
-                  Dinero apartado para un fin. El disponible descuenta lo gastado en sus categorías con cualquier cuenta;
-                  “por pagar” es lo que el fondo aún debe transferir a las tarjetas. Los rendimientos se ajustan con
-                  “Conciliar saldo”.
-                </p>
-              </Panel>
+              </InfoPanel>
             ) : null}
             {foreign.length ? (
-              <Panel title="Cuentas en dólares">
+              <InfoPanel
+                title="Cuentas en dólares"
+                infoLabel="Sobre las cuentas en dólares"
+                info={<p>Los rendimientos se registran como ingresos en USD y se convierten con la TRM del día.</p>}
+              >
                 <RowList>
                   {foreign.map((account) => (
                     <AccountRow key={account.id} account={account} />
                   ))}
                 </RowList>
-                <p className={styles.panelNote}>
-                  Los rendimientos se registran como ingresos en USD y se convierten con la TRM del día.
-                </p>
-              </Panel>
+              </InfoPanel>
             ) : null}
             {cards.length ? (
               <Panel title="Tarjetas de crédito">

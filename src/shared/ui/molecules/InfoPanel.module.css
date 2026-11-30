@@ -1,0 +1,33 @@
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  /* Keep the header as tall as a plain title and the icon flush with the panel's edge. */
+  margin: -8px -8px -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+}
+
+.toggle:hover,
+.toggle[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+.toggle[aria-expanded='true'] {
+  background: var(--bg);
+}
+
+.note {
+  color: var(--mute);
+  font-size: 14px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}

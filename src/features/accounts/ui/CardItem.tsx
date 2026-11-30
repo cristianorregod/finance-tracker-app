@@ -3,7 +3,7 @@ import { formatMoney, formatShort, toMinor } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/atoms/Button'
 import { Track } from '@/shared/ui/atoms/Track'
 import { accountColor, cardDaysLabel } from '../model/accounts'
-import { cardUsage, statementView } from '../model/cards'
+import { cardDebt, cardUsage, statementView } from '../model/cards'
 import { AccountRow } from './AccountRow'
 import styles from './Accounts.module.css'
 
@@ -14,9 +14,13 @@ interface CardItemProps {
   onPay?: (account: Account) => void
 }
 
-/** A credit card: debt, usage of the limit, available credit, next payment and the pay shortcut. */
+/**
+ * A credit card: debt, usage of the limit, available credit, next payment and the pay shortcut
+ * (only while the card owes something).
+ */
 export function CardItem({ account, statement, onPay }: CardItemProps) {
   const view = statement ? statementView(statement) : null
+  const pay = onPay && cardDebt(account) > 0n ? onPay : undefined
   const limit = account.credit_limit ? toMinor(account.credit_limit, account.currency) : null
   const available = account.available_credit ? toMinor(account.available_credit, account.currency) : null
   return (
@@ -37,11 +41,20 @@ export function CardItem({ account, statement, onPay }: CardItemProps) {
           <span className="muted">Sin cupo registrado</span>
         </div>
       )}
-      {view ? <StatementLines headline={view.headline} estimated={view.estimated} cycle={view.cycle} /> : null}
-      {onPay ? (
-        <Button size="sm" onClick={() => onPay(account)}>
-          Pagar tarjeta
-        </Button>
+      {view || pay ? (
+        <div className={styles.cardFoot}>
+          {view ? <StatementLines headline={view.headline} estimated={view.estimated} cycle={view.cycle} /> : null}
+          {pay ? (
+            <Button
+              size="sm"
+              className={styles.cardPay}
+              aria-label={`Pagar ${account.name}`}
+              onClick={() => pay(account)}
+            >
+              Pagar
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )
